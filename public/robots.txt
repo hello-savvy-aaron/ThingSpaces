@@ -1,0 +1,21 @@
+# Robots.txt for ThingSpaces
+# See https://www.robotstxt.org/robotstxt.html for documentation
+
+# Allow all crawlers
+User-agent: *
+Allow: /
+
+# Priority pages for SEO
+Allow: /qr-code-generator
+Allow: /q/*/view
+
+# Sitemap location
+Sitemap: https://thingspaces.com/sitemap.xml
+
+# Crawl rate (optional - be gentle)
+Crawl-delay: 1
+
+# Block sensitive areas
+Disallow: /admin
+Disallow: /dashboards
+Disallow: /rails/

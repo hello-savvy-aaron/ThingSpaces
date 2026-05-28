@@ -1,0 +1,129 @@
+<%= turbo_stream_from "user_link_counter" %>
+
+<div class="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-base-200"
+     data-controller="beta-modal qr-modal"
+     data-beta-modal-user-email-value="<%= authenticated? ? Current.user.email_address : '' %>">
+  <!-- Theme Switcher - Fixed top-right -->
+  <div class="fixed right-4 top-4 z-50 md:right-8 md:top-8">
+    <%= render 'shared/theme_switcher' %>
+  </div>
+
+  <!-- Background decorative elements -->
+  <img src="/images/pages/coming-soon-spiral.svg" alt="" class="pointer-events-none fixed bottom-0 start-0 opacity-20">
+  <img src="/images/pages/coming-soon-diamond.svg" alt="" class="pointer-events-none fixed end-0 top-0 opacity-20">
+
+  <!-- Main content -->
+  <div class="relative z-10 w-full max-w-4xl px-4">
+    <div class="text-center">
+      <!-- Logo/Brand -->
+      <div class="mb-8 flex justify-center pl-16">
+        <!-- Reserve space to prevent layout shift (aspect-ratio 5:1) -->
+        <div class="w-[40rem] md:w-[48rem] mx-auto" style="aspect-ratio: 5 / 1;">
+          <%= image_tag "logo/logo-light.svg", alt: "ThingSpaces", class: "w-full h-full object-contain block dark:hidden", loading: "eager" %>
+          <%= image_tag "logo/logo-dark.svg", alt: "ThingSpaces", class: "w-full h-full object-contain hidden dark:block", loading: "eager" %>
+        </div>
+      </div>
+
+      <!-- Coming Soon Title with Animation -->
+      <h1 class="mb-4 text-6xl font-bold md:text-8xl">
+        <span class="inline-block animate-pulse bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+          On the Way!
+        </span>
+      </h1>
+
+      <p class="mb-4 text-xl text-base-content/70 md:text-2xl">
+        We're working hard to bring you something amazing. Stay tuned!
+      </p>
+
+      <!-- QR Code Counter - Social Proof (reactive with Turbo Streams) -->
+      <div id="qr-code-counter">
+        <%= render "user_links/counter", count: @user_link_count %>
+      </div>
+
+      <!-- Countdown Timer -->
+      <div class="mb-16 flex justify-center gap-4 md:gap-8" data-controller="countdown">
+        <div class="flex flex-col items-center">
+          <span class="countdown font-mono text-5xl md:text-7xl">
+            <span data-countdown-target="days" style="--value:0;"></span>
+          </span>
+          <span class="mt-2 text-sm uppercase text-base-content/60">Days</span>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="countdown font-mono text-5xl md:text-7xl">
+            <span data-countdown-target="hours" style="--value:0;"></span>
+          </span>
+          <span class="mt-2 text-sm uppercase text-base-content/60">Hours</span>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="countdown font-mono text-5xl md:text-7xl">
+            <span data-countdown-target="minutes" style="--value:0;"></span>
+          </span>
+          <span class="mt-2 text-sm uppercase text-base-content/60">Minutes</span>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="countdown font-mono text-5xl md:text-7xl">
+            <span data-countdown-target="seconds" style="--value:0;"></span>
+          </span>
+          <span class="mt-2 text-sm uppercase text-base-content/60">Seconds</span>
+        </div>
+      </div>
+
+      <!-- Call to Action (optional) -->
+      <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <% if !authenticated? %>
+          <button data-action="click->qr-modal#open"
+                  onclick="console.log('🖱️ Button clicked! About to trigger Stimulus action...')"
+                  class="btn btn-outline gap-2 min-w-[200px]">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4 flex-shrink-0">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+            </svg>
+            <span class="whitespace-nowrap">Grab a QR Code</span>
+          </button>
+        <% else %>
+          <%= link_to dashboards_index_path, { class: "btn btn-primary gap-2 min-w-[200px]" } do %>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 flex-shrink-0">
+              <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 0 1 1.414 0l7 7A1 1 0 0 1 17 11h-1v6a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6H3a1 1 0 0 1-.707-1.707l7-7Z" clip-rule="evenodd" />
+            </svg>
+            <span class="whitespace-nowrap">Go to Dashboard</span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beta Signup Modal -->
+  <%= render "beta_signups/modal" %>
+
+  <!-- QR Code Modal -->
+  <%= render "user_links/modal" %>
+
+  <!-- Footer -->
+  <div class="absolute bottom-0 w-full p-4">
+    <div class="text-xs text-base-content/60 px-4">
+      <div class="flex justify-between items-center gap-4">
+        <!-- Left: Copyright -->
+        <span class="whitespace-nowrap">© <%= Time.current.year %> <%= link_to "ThingSpaces", marketing_path, class: "no-underline hover:no-underline cursor-pointer", style: "color: inherit;" %>. All rights reserved.</span>
+        <!-- Center: Git commit info -->
+        <div class="flex items-center gap-2 flex-1 justify-center">
+          <span class="font-mono opacity-70"><%= @git_commit[:sha] %></span>
+          <span class="opacity-50">•</span>
+          <span class="opacity-70 truncate"><%= @git_commit[:message] %></span>
+        </div>
+        <!-- Right: Version -->
+        <span class="font-mono whitespace-nowrap">v<%= ThingSpaces::Application::VERSION %></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+  console.log("🏠 Homepage loaded");
+  console.log("🔍 Checking for QR Modal elements...");
+  console.log("📍 Main container:", document.querySelector('[data-controller*="qr-modal"]'));
+  console.log("📍 QR Modal element:", document.getElementById('qr-modal'));
+  console.log("📍 QR Button:", document.querySelector('[data-action*="qr-modal#open"]'));
+  console.log("🎯 Stimulus controllers:", document.querySelector('[data-controller*="qr-modal"]')?.dataset.controller);
+  console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+</script>

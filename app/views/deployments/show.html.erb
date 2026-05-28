@@ -1,0 +1,130 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-bold">Deployment Details</h1>
+    <div class="flex gap-2">
+      <%= link_to "Back to List", deployments_path, class: "btn btn-ghost btn-sm" %>
+      <%= link_to "JSON", deployment_path(@deployment, format: :json), class: "btn btn-ghost btn-sm" %>
+    </div>
+  </div>
+
+  <!-- Status Banner -->
+  <div class="alert <%= @deployment.success? ? 'alert-success' : (@deployment.failed? ? 'alert-error' : 'alert-warning') %>">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+      <% if @deployment.success? %>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <% elsif @deployment.failed? %>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <% else %>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <% end %>
+    </svg>
+    <div>
+      <div class="font-bold">Deployment <%= @deployment.status.upcase %></div>
+      <div class="text-sm">Duration: <%= @deployment.duration_human %></div>
+    </div>
+  </div>
+
+  <!-- Git Information -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">Git Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <div class="text-sm opacity-70">Full SHA</div>
+          <div class="font-mono text-sm break-all"><%= @deployment.git_sha %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Branch</div>
+          <div class="font-mono text-sm"><%= @deployment.git_branch || 'N/A' %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Author</div>
+          <div class="text-sm"><%= @deployment.git_author || 'N/A' %></div>
+        </div>
+        <% if @deployment.git_message.present? %>
+          <div class="md:col-span-2">
+            <div class="text-sm opacity-70">Commit Message</div>
+            <div class="text-sm bg-base-200 p-3 rounded"><%= @deployment.git_message %></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deployment Metadata -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">Deployment Metadata</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <div class="text-sm opacity-70">Environment</div>
+          <div><span class="badge <%= @deployment.environment == 'production' ? 'badge-error' : 'badge-info' %>"><%= @deployment.environment %></span></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Deployed At</div>
+          <div class="text-sm"><%= @deployment.deployed_at.strftime('%Y-%m-%d %H:%M:%S %Z') %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Deployed By</div>
+          <div class="text-sm"><%= @deployment.deployed_by || 'N/A' %></div>
+        </div>
+        <% if @deployment.build_id.present? %>
+          <div>
+            <div class="text-sm opacity-70">Build ID</div>
+            <div class="font-mono text-sm"><%= @deployment.build_id %></div>
+          </div>
+        <% end %>
+        <% if @deployment.terraform_state_version.present? %>
+          <div>
+            <div class="text-sm opacity-70">Terraform State Version</div>
+            <div class="font-mono text-sm"><%= @deployment.terraform_state_version %></div>
+          </div>
+        <% end %>
+        <div>
+          <div class="text-sm opacity-70">Rails Version</div>
+          <div class="font-mono text-sm"><%= @deployment.rails_version %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Ruby Version</div>
+          <div class="font-mono text-sm"><%= @deployment.ruby_version %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <% if @deployment.notes.present? %>
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Notes</h2>
+        <div class="prose max-w-none">
+          <%= simple_format(@deployment.notes) %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Build Log -->
+  <% if @deployment.build_log.present? %>
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Build Log</h2>
+        <div class="mockup-code">
+          <pre class="text-xs"><code><%= @deployment.build_log %></code></pre>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Deploy Log -->
+  <% if @deployment.deploy_log.present? %>
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Deploy Log</h2>
+        <div class="mockup-code">
+          <pre class="text-xs"><code><%= @deployment.deploy_log %></code></pre>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

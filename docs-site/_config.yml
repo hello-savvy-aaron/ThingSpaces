@@ -1,0 +1,33 @@
+title: Rails 8 Application Documentation
+description: Comprehensive guide for Rails 8 app with Hotwire and Stimulus
+theme: minima
+
+# Build settings
+markdown: kramdown
+highlighter: rouge
+
+# Navigation
+header_pages:
+  - README.md
+  - patterns.md
+  - architecture.md
+  - frontend.md
+
+# Collections
+collections:
+  guides:
+    output: true
+    permalink: /guides/:name
+
+# Defaults
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"
+
+# Exclude from build
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules

@@ -1,0 +1,27 @@
+<%= render layout: "shared/auth_layout" do %>
+  <div>
+    <div class="text-center">
+      <p class="text-xl font-semibold md:text-2xl">Forgot your password?</p>
+      <p class="text-base-content/80 text-sm">
+        No worries! Enter your email and we'll send you reset instructions.
+      </p>
+    </div>
+
+    <div class="mt-8">
+      <%= form_with url: passwords_path, class: "fieldset mt-2" do |form| %>
+        <%= render 'shared/forms/email_field',
+          form: form,
+          show_label: false,
+          value: params[:email_address],
+          autocomplete: "username" %>
+
+        <%= render 'shared/forms/submit_button', text: "Send reset instructions" %>
+      <% end %>
+
+      <p class="text-base-content/80 mt-5 text-center text-sm md:mt-6">
+        Remember your password?
+        <%= link_to "Sign in", new_session_path, class: "text-primary ms-1 hover:underline" %>
+      </p>
+    </div>
+  </div>
+<% end %>

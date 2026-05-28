@@ -1,0 +1,177 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-bold">System Health</h1>
+    <div class="flex gap-2">
+      <%= link_to "Deployments", deployments_path, class: "btn btn-secondary btn-sm" %>
+      <%= link_to "JSON", health_path(format: :json), class: "btn btn-ghost btn-sm" %>
+    </div>
+  </div>
+
+  <!-- Overall Status -->
+  <div class="alert <%= @health_status[:ready] ? 'alert-success' : 'alert-error' %>">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+      <% if @health_status[:ready] %>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <% else %>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <% end %>
+    </svg>
+    <span class="text-lg font-semibold">
+      System is <%= @health_status[:ready] ? 'READY' : 'NOT READY' %>
+    </span>
+    <span class="text-sm opacity-75">
+      as of <%= Time.current.strftime('%Y-%m-%d %H:%M:%S %Z') %>
+    </span>
+  </div>
+
+  <!-- Current Deployment Info -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">Current Deployment</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <div class="text-sm opacity-70">Git SHA</div>
+          <div class="font-mono text-sm"><%= @health_status.dig(:deployment, :short_sha) || 'N/A' %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Branch</div>
+          <div class="font-mono text-sm"><%= @health_status.dig(:deployment, :git_branch) || 'N/A' %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Environment</div>
+          <div class="badge badge-primary"><%= @health_status.dig(:deployment, :environment) %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Deployed At</div>
+          <div class="text-sm"><%= @health_status.dig(:deployment, :deployed_at) ? Time.parse(@health_status.dig(:deployment, :deployed_at)).strftime('%Y-%m-%d %H:%M %Z') : 'N/A' %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Deployed By</div>
+          <div class="text-sm"><%= @health_status.dig(:deployment, :deployed_by) || 'N/A' %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Build ID</div>
+          <div class="font-mono text-sm"><%= @health_status.dig(:deployment, :build_id) || 'N/A' %></div>
+        </div>
+        <% if @health_status.dig(:deployment, :terraform_state).present? %>
+          <div>
+            <div class="text-sm opacity-70">Terraform State</div>
+            <div class="font-mono text-sm"><%= @health_status.dig(:deployment, :terraform_state) %></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Info -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">System Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <div class="text-sm opacity-70">Rails Version</div>
+          <div class="font-mono text-sm"><%= @health_status.dig(:system, :rails_version) %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Ruby Version</div>
+          <div class="font-mono text-sm"><%= @health_status.dig(:system, :ruby_version) %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Hostname</div>
+          <div class="font-mono text-sm"><%= @health_status.dig(:system, :hostname) %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Process ID</div>
+          <div class="font-mono text-sm"><%= @health_status.dig(:system, :pid) %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Uptime</div>
+          <div class="text-sm"><%= distance_of_time_in_words(@health_status.dig(:system, :uptime_seconds) || 0) %></div>
+        </div>
+        <div>
+          <div class="text-sm opacity-70">Memory Usage</div>
+          <div class="text-sm"><%= @health_status.dig(:system, :memory_mb) || 'N/A' %> MB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dependency Health Checks -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">Dependencies</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <% @health_status[:checks].each do |name, check| %>
+          <div class="card bg-base-200">
+            <div class="card-body p-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold capitalize"><%= name %></h3>
+                <div class="badge <%= check[:status] == 'pass' ? 'badge-success' : 'badge-error' %>">
+                  <%= check[:status] %>
+                </div>
+              </div>
+              <% if check[:latency_ms] %>
+                <div class="text-sm opacity-70">Latency: <%= check[:latency_ms] %>ms</div>
+              <% end %>
+              <% if check[:adapter] %>
+                <div class="text-sm opacity-70">Adapter: <%= check[:adapter] %></div>
+              <% end %>
+              <% if check[:pool_size] %>
+                <div class="text-sm opacity-70">Pool: <%= check[:connections] %>/<%= check[:pool_size] %></div>
+              <% end %>
+              <% if check[:pending_jobs] %>
+                <div class="text-sm opacity-70">Pending Jobs: <%= check[:pending_jobs] %></div>
+              <% end %>
+              <% if check[:message] %>
+                <div class="text-sm text-error"><%= check[:message] %></div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Deployments -->
+  <% if @recent_deployments.any? %>
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Recent Deployments</h2>
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>SHA</th>
+                <th>Environment</th>
+                <th>Status</th>
+                <th>Deployed</th>
+                <th>By</th>
+                <th>Duration</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @recent_deployments.each do |deployment| %>
+                <tr>
+                  <td><code class="text-xs"><%= deployment.short_sha %></code></td>
+                  <td><span class="badge badge-sm"><%= deployment.environment %></span></td>
+                  <td>
+                    <span class="badge badge-sm <%= deployment.success? ? 'badge-success' : (deployment.failed? ? 'badge-error' : 'badge-warning') %>">
+                      <%= deployment.status %>
+                    </span>
+                  </td>
+                  <td class="text-xs"><%= deployment.deployed_at.strftime('%Y-%m-%d %H:%M') %></td>
+                  <td class="text-xs"><%= deployment.deployed_by %></td>
+                  <td class="text-xs"><%= deployment.duration_human %></td>
+                  <td>
+                    <%= link_to "View", deployment_path(deployment), class: "btn btn-ghost btn-xs" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

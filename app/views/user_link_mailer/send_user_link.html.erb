@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .qr-container {
+        text-align: center;
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin: 20px 0;
+      }
+      .url-box {
+        background: #f5f5f5;
+        padding: 15px;
+        border-radius: 6px;
+        margin: 15px 0;
+        word-break: break-all;
+      }
+      .url-box strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #666;
+      }
+      .url-link {
+        color: #0066cc;
+        text-decoration: none;
+        font-family: monospace;
+      }
+      .footer {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+        font-size: 14px;
+        color: #666;
+        text-align: center;
+      }
+      h1 {
+        color: #333;
+        font-size: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Your User Link is Ready! 🎉</h1>
+
+    <% if @name.present? %>
+      <p>Hi <%= @name %>,</p>
+    <% else %>
+      <p>Hi there,</p>
+    <% end %>
+
+    <p>Your user link has been generated successfully. Here's everything you need:</p>
+
+    <div class="qr-container">
+      <%= @qr_svg.html_safe %>
+    </div>
+
+    <div class="url-box">
+      <strong>🔗 Your Short URL:</strong>
+      <a href="<%= @short_url %>" class="url-link"><%= @short_url %></a>
+    </div>
+
+    <div class="url-box">
+      <strong>✨ Your Friendly URL:</strong>
+      <a href="<%= @friendly_url %>" class="url-link"><%= @friendly_url %></a>
+    </div>
+
+    <% if @destination_url.present? %>
+      <div class="url-box">
+        <strong>📍 Destination:</strong>
+        <a href="<%= @destination_url %>" class="url-link"><%= @destination_url %></a>
+      </div>
+    <% end %>
+
+    <p>
+      <strong>What's next?</strong><br>
+      • Download and print your user link<br>
+      • Share your short URL on social media<br>
+      • Add it to your business cards or marketing materials
+    </p>
+
+    <div class="footer">
+      <p>Thanks for using ThingSpaces! 🚀</p>
+      <p style="font-size: 12px; color: #999;">
+        This user link will work forever. Keep this email for your records.
+      </p>
+    </div>
+  </body>
+</html>

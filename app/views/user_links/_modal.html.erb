@@ -1,0 +1,146 @@
+<dialog id="qr-modal"
+        data-qr-modal-target="modal"
+        class="modal modal-bottom sm:modal-middle"
+        data-action="click->qr-modal#closeOnBackdropClick keydown->qr-modal#closeOnEscape">
+
+  <div class="modal-box relative">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-lg">Generate QR Code</h3>
+      <button type="button"
+              data-action="click->qr-modal#close"
+              class="btn btn-sm btn-circle btn-ghost"
+              title="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <%= form_with url: generate_user_link_path, method: :post, data: { turbo: true, turbo_stream: true, action: "turbo:submit-end->qr-modal#handleSubmit" }, class: "space-y-4" do |form| %>
+      <!-- URL Field -->
+      <div class="form-control w-full">
+        <%= form.label :url, "Enter URL", class: "label" %>
+        <%= form.text_field :url,
+                           value: "https://",
+                           placeholder: "https://example.com",
+                           required: true,
+                           data: { qr_modal_target: "urlInput", action: "keydown.enter->qr-modal#submitForm focus->qr-modal#selectAfterProtocol" },
+                           class: "input input-bordered w-full" %>
+      </div>
+
+      <!-- Submit and Download Buttons -->
+      <div class="flex gap-2 items-center">
+        <%= form.submit "QR Me!",
+                       class: "btn btn-primary flex-1",
+                       data: { qr_modal_target: "submitButton" } %>
+        <button type="button"
+                id="download-qr-button"
+                data-action="click->qr-modal#downloadQR"
+                data-qr-modal-target="downloadButton"
+                class="btn btn-success btn-circle hidden"
+                title="Download QR Code">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+        </button>
+      </div>
+    <% end %>
+
+    <!-- Short URL Display (shown after generation) -->
+    <div id="short-url-display" class="form-control w-full mt-4 hidden">
+      <label class="label">
+        <span class="label-text font-semibold">Short URL</span>
+      </label>
+      <div class="flex gap-2">
+        <input type="text"
+               id="short-url-input"
+               readonly
+               class="input input-bordered w-full bg-base-200 cursor-pointer select-all font-mono text-sm"
+               data-qr-modal-target="shortUrlInput"
+               data-action="click->qr-modal#selectShortUrl" />
+        <button type="button"
+                data-action="click->qr-modal#copyShortUrl"
+                class="btn btn-outline btn-square"
+                title="Copy short URL">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </button>
+      </div>
+      <div class="label">
+        <span class="label-text-alt text-success hidden" data-qr-modal-target="copySuccess">✓ Copied!</span>
+      </div>
+    </div>
+
+    <!-- Friendly URL Display (shown after generation) -->
+    <div id="friendly-slug-display" class="form-control w-full hidden">
+      <label class="label">
+        <span class="label-text font-semibold">Friendly URL</span>
+      </label>
+      <div class="flex gap-2">
+        <input type="text"
+               id="friendly-slug-input"
+               readonly
+               class="input input-bordered w-full bg-base-200 cursor-pointer select-all font-mono text-sm"
+               data-qr-modal-target="friendlySlugInput"
+               data-action="click->qr-modal#selectFriendlySlug" />
+        <button type="button"
+                data-action="click->qr-modal#copyFriendlySlug"
+                class="btn btn-outline btn-square"
+                title="Copy friendly URL">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </button>
+      </div>
+      <div class="label">
+        <span class="label-text-alt text-success hidden" data-qr-modal-target="copySlugSuccess">✓ Copied!</span>
+      </div>
+    </div>
+
+    <!-- QR Code Result Area -->
+    <div id="qr-code-result" class="mt-6">
+      <!-- Result will be dynamically inserted here -->
+    </div>
+
+    <!-- FAB Flower Speed Dial (shown after QR generation) -->
+    <div id="share-fab" class="fab-container hidden" data-qr-modal-target="shareFab">
+      <input id="fab-checkbox" type="checkbox" class="fab-checkbox" />
+      <label for="fab-checkbox" class="fab">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
+        </svg>
+      </label>
+      <div class="fab-options">
+        <button type="button"
+                data-action="click->qr-modal#shareViaText"
+                class="btn btn-sm btn-circle btn-primary"
+                title="Share via Text">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+          </svg>
+        </button>
+        <button type="button"
+                data-action="click->qr-modal#shareViaEmail"
+                class="btn btn-sm btn-circle btn-secondary"
+                title="Share via Email">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+          </svg>
+        </button>
+        <button type="button"
+                data-action="click->qr-modal#shareViaCopyLink"
+                class="btn btn-sm btn-circle btn-accent"
+                title="Copy Link">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>

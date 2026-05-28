@@ -1,0 +1,96 @@
+#!/usr/bin/env ruby
+# Quick production analytics stats
+# Usage: Run this in production console or via Kamal:
+#   kamal app exec -i "bin/rails runner bin/production_stats"
+
+require_relative "../config/environment"
+
+puts "\n" + "="*60
+puts "THINGSPACES PRODUCTION ANALYTICS"
+puts "="*60
+
+# Total visitors (unique IPs)
+total_visitors = Event.where(event_name: Event::PAGE_VIEW)
+                      .distinct
+                      .pluck(Arel.sql("metadata->>'ip_address'"))
+                      .compact
+                      .count
+
+puts "\n📊 OVERALL STATS"
+puts "-" * 60
+puts "Total Unique Visitors: #{total_visitors}"
+puts "Total Page Views: #{Event.where(event_name: Event::PAGE_VIEW).count}"
+puts "Total QR Codes Created: #{QrCode.count}"
+puts "Total QR Code Clicks: #{Event.where(event_name: Event::QR_CODE_CLICKED).count}"
+puts "Total Beta Signups: #{BetaSignup.count}"
+
+# Today's stats
+today_stats = Analytics.daily_stats(Date.today)
+puts "\n📅 TODAY (#{Date.today})"
+puts "-" * 60
+puts "Page Views: #{today_stats[:page_views]}"
+puts "QR Clicks: #{today_stats[:qr_clicks]}"
+puts "Unique Visitors: #{today_stats[:unique_ips]}"
+puts "Beta Signups: #{today_stats[:beta_signups]}"
+
+# Last 7 days
+week_stats = Analytics.weekly_stats
+puts "\n📈 LAST 7 DAYS"
+puts "-" * 60
+puts "Page Views: #{week_stats[:page_views]}"
+puts "QR Clicks: #{week_stats[:qr_clicks]}"
+puts "Unique Visitors: #{week_stats[:unique_ips]}"
+puts "Beta Signups: #{week_stats[:beta_signups]}"
+
+# Last 30 days
+month_stats = Analytics.monthly_stats
+puts "\n📊 LAST 30 DAYS"
+puts "-" * 60
+puts "Page Views: #{month_stats[:page_views]}"
+puts "QR Clicks: #{month_stats[:qr_clicks]}"
+puts "Unique Visitors: #{month_stats[:unique_ips]}"
+puts "Beta Signups: #{month_stats[:beta_signups]}"
+
+# First and last visit
+first_event = Event.where(event_name: Event::PAGE_VIEW).order(:created_at).first
+last_event = Event.where(event_name: Event::PAGE_VIEW).order(:created_at).last
+
+if first_event
+  puts "\n⏱️  TIMELINE"
+  puts "-" * 60
+  puts "First Visit: #{first_event.created_at.strftime('%Y-%m-%d %H:%M:%S %Z')}"
+  puts "Latest Visit: #{last_event.created_at.strftime('%Y-%m-%d %H:%M:%S %Z')}" if last_event
+
+  # Days since launch
+  days_live = ((Time.current - first_event.created_at) / 1.day).round
+  puts "Days Live: #{days_live}"
+  puts "Avg Visitors/Day: #{(total_visitors.to_f / days_live).round(1)}" if days_live > 0
+end
+
+# Top referrers
+puts "\n🔗 TOP REFERRERS (Last 7 Days)"
+puts "-" * 60
+referrers = Analytics.top_referrers(limit: 5, days: 7)
+if referrers.any?
+  referrers.each_with_index do |(url, count), index|
+    puts "#{index + 1}. #{url} (#{count} visits)"
+  end
+else
+  puts "No referrer data available"
+end
+
+# Most clicked QR codes
+puts "\n🔥 MOST CLICKED QR CODES (Top 5)"
+puts "-" * 60
+top_qr = Analytics.most_clicked_qr_codes(limit: 5)
+if top_qr.any?
+  top_qr.each_with_index do |data, index|
+    puts "#{index + 1}. #{data[:url]} - #{data[:clicks]} clicks (#{data[:short_code]})"
+  end
+else
+  puts "No QR code clicks yet"
+end
+
+puts "\n" + "="*60
+puts "💡 TIP: Visit /admin/analytics for the full dashboard"
+puts "="*60 + "\n"

@@ -1,0 +1,111 @@
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold"><%= @post.title %></h1>
+    <div class="flex gap-2">
+      <%= link_to "Edit", edit_admin_blog_post_path(@post), class: "btn btn-primary" %>
+      <%= link_to "Back to List", admin_blog_posts_path, class: "btn btn-outline" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <!-- Main Content -->
+    <div class="md:col-span-2 space-y-6">
+      <% if @post.featured_image.attached? %>
+        <figure class="rounded-lg overflow-hidden shadow-lg">
+          <%= image_tag @post.featured_image, class: "w-full h-auto", alt: @post.title %>
+        </figure>
+      <% end %>
+
+      <div class="card bg-base-200">
+        <div class="card-body">
+          <h2 class="card-title">Content Preview</h2>
+          <div class="prose max-w-none">
+            <%= @post.rendered_content %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-4">
+      <!-- Status Card -->
+      <div class="card bg-base-200">
+        <div class="card-body">
+          <h3 class="card-title text-lg">Status</h3>
+          <div class="space-y-2">
+            <p>
+              <% if @post.published? %>
+                <span class="badge badge-success">Published</span>
+              <% else %>
+                <span class="badge badge-warning">Draft</span>
+              <% end %>
+              <% if @post.featured %>
+                <span class="badge badge-primary ml-2">Featured</span>
+              <% end %>
+            </p>
+            <% if @post.published_at %>
+              <p class="text-sm">
+                <strong>Published:</strong><br />
+                <%= @post.formatted_published_date %>
+              </p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meta Info Card -->
+      <div class="card bg-base-200">
+        <div class="card-body">
+          <h3 class="card-title text-lg">Post Info</h3>
+          <div class="space-y-2 text-sm">
+            <p><strong>Slug:</strong> <%= @post.slug %></p>
+            <% if @post.category.present? %>
+              <p><strong>Category:</strong> <%= @post.category %></p>
+            <% end %>
+            <% if @post.author.present? %>
+              <p><strong>Author:</strong> <%= @post.author %></p>
+            <% end %>
+            <% if @post.read_time %>
+              <p><strong>Read Time:</strong> <%= @post.read_time %> min</p>
+            <% end %>
+            <p><strong>Created:</strong> <%= @post.created_at.strftime("%B %d, %Y") %></p>
+            <p><strong>Updated:</strong> <%= @post.updated_at.strftime("%B %d, %Y") %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEO Card -->
+      <div class="card bg-base-200">
+        <div class="card-body">
+          <h3 class="card-title text-lg">SEO</h3>
+          <div class="space-y-2 text-sm">
+            <p><strong>Meta Title:</strong></p>
+            <p class="text-base-content/70"><%= @post.seo_title %></p>
+            <p><strong>Meta Description:</strong></p>
+            <p class="text-base-content/70"><%= @post.seo_description %></p>
+            <% if @post.keywords.present? %>
+              <p><strong>Keywords:</strong></p>
+              <p class="text-base-content/70"><%= @post.keywords %></p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions Card -->
+      <div class="card bg-base-200">
+        <div class="card-body">
+          <h3 class="card-title text-lg">Actions</h3>
+          <div class="space-y-2">
+            <% if @post.published? %>
+              <%= link_to "View on Site", blog_post_path(@post), class: "btn btn-sm btn-outline w-full", target: "_blank" %>
+            <% end %>
+            <%= link_to "Edit Post", edit_admin_blog_post_path(@post), class: "btn btn-sm btn-primary w-full" %>
+            <%= button_to "Delete Post", admin_blog_post_path(@post), method: :delete,
+                          data: { confirm: "Are you sure? This cannot be undone." },
+                          class: "btn btn-sm btn-error w-full" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

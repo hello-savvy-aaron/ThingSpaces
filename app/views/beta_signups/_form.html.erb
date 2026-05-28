@@ -1,0 +1,38 @@
+<div class="space-y-4">
+  <p class="text-sm text-base-content/70">
+    Be among the first to experience ThingSpaces. We'll send you an invite when we're ready!
+  </p>
+
+  <%= form_with model: beta_signup,
+                url: beta_signups_path,
+                data: { turbo: true },
+                class: "space-y-4" do |form| %>
+
+    <div class="form-control w-full">
+      <%= form.label :email_address, "Email Address", class: "label" %>
+      <%= form.email_field :email_address,
+                           placeholder: "you@example.com",
+                           required: true,
+                           autofocus: true,
+                           data: { beta_modal_target: "emailInput" },
+                           class: "input input-bordered w-full #{'input-error' if beta_signup.errors[:email_address].any?}" %>
+
+      <% if beta_signup.errors[:email_address].any? %>
+        <div class="label">
+          <span class="label-text-alt text-error font-medium">
+            <%= beta_signup.errors[:email_address].first %>
+          </span>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="modal-action justify-between">
+      <button type="button"
+              data-action="click->beta-modal#close"
+              class="btn btn-ghost">
+        Cancel
+      </button>
+      <%= form.submit "Let me know!", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

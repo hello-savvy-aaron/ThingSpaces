@@ -1,0 +1,50 @@
+<%= render layout: "shared/auth_layout" do %>
+  <div>
+    <%# Page Title %>
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold mb-3">Login</h1>
+      <p class="text-base-content/60 text-base">
+        Seamless Access, Secure Connection: Your Gateway to a Personalized Experience.
+      </p>
+    </div>
+
+    <%# Login Form %>
+    <%= form_with url: session_url, class: "space-y-6" do |form| %>
+      <%= render 'shared/forms/email_field_nexus',
+        form: form,
+        value: params[:email_address],
+        autofocus: true,
+        autocomplete: "username" %>
+
+      <%= render 'shared/forms/password_field_nexus',
+        form: form,
+        show_forgot_link: true %>
+
+      <%# Terms and Conditions Checkbox %>
+      <div class="flex items-center gap-3">
+        <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" id="agreement" />
+        <label for="agreement" class="label-text text-sm">
+          I agree with <%= link_to "terms and conditions", terms_path, class: "link link-primary font-medium" %>
+        </label>
+      </div>
+
+      <%# Submit Buttons - Side by Side %>
+      <div class="flex flex-col sm:flex-row gap-3 w-full">
+        <button type="submit" class="btn btn-primary flex-1 gap-2">
+          <span class="iconify lucide--log-in size-5"></span>
+          <span>Login</span>
+        </button>
+        <%= link_to "/auth/google_oauth2", method: :post, data: { turbo: false }, class: "btn btn-ghost flex-1 gap-2", "aria-label": "Login with Google" do %>
+          <%= image_tag "brand-logo/google.svg", class: "w-5 h-5", alt: "Google" %>
+          <span>Login with Google</span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# Sign Up Link %>
+    <p class="text-center text-sm mt-6 text-base-content/70">
+      Haven't got an account
+      <%= link_to "Create One", new_registration_path, class: "link link-primary font-semibold" %>
+    </p>
+  </div>
+<% end %>

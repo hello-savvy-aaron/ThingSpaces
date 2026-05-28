@@ -1,0 +1,67 @@
+<%= render layout: "shared/auth_layout" do %>
+  <div>
+    <div class="text-center">
+      <p class="text-xl font-semibold md:text-2xl">Set new password</p>
+      <p class="text-base-content/80 text-sm">
+        Please enter your new password below.
+      </p>
+    </div>
+
+    <div class="mt-8">
+      <%= form_with url: password_path(params[:token]), method: :put, class: "fieldset mt-2" do |form| %>
+        <div class="space-y-2">
+          <%= form.label :password, "New password", class: "fieldset-label", for: "password" %>
+          <label class="input w-full" data-controller="password-toggle">
+            <span class="iconify lucide--key-round text-base-content/80 size-5"></span>
+            <%= form.password_field :password,
+                id: "password",
+                required: true,
+                autocomplete: "new-password",
+                placeholder: "Enter new password",
+                maxlength: 72,
+                class: "grow",
+                data: { password_toggle_target: "input" } %>
+            <label class="swap btn btn-xs btn-ghost btn-circle text-base-content/60" data-action="click->password-toggle#toggle">
+              <input type="checkbox" aria-label="Show password" class="hidden" data-password-toggle-target="checkbox" />
+              <span class="iconify lucide--eye swap-off size-4"></span>
+              <span class="iconify lucide--eye-off swap-on size-4"></span>
+            </label>
+          </label>
+          <p class="text-xs text-base-content/60 mt-1">Must be at least 8 characters</p>
+        </div>
+
+        <div class="mt-2 space-y-2">
+          <%= form.label :password_confirmation, "Confirm new password", class: "fieldset-label", for: "password_confirmation" %>
+          <label class="input w-full" data-controller="password-toggle">
+            <span class="iconify lucide--key-round text-base-content/80 size-5"></span>
+            <%= form.password_field :password_confirmation,
+                id: "password_confirmation",
+                required: true,
+                autocomplete: "new-password",
+                placeholder: "Confirm new password",
+                maxlength: 72,
+                class: "grow",
+                data: { password_toggle_target: "input" } %>
+            <label class="swap btn btn-xs btn-ghost btn-circle text-base-content/60" data-action="click->password-toggle#toggle">
+              <input type="checkbox" aria-label="Show password" class="hidden" data-password-toggle-target="checkbox" />
+              <span class="iconify lucide--eye swap-off size-4"></span>
+              <span class="iconify lucide--eye-off swap-on size-4"></span>
+            </label>
+          </label>
+        </div>
+
+        <div class="mt-4">
+          <%= form.submit "Reset password", class: "btn btn-primary btn-wide mt-4 max-w-full gap-3 md:mt-6" do %>
+            Reset password
+            <span class="iconify lucide--arrow-right size-4"></span>
+          <% end %>
+        </div>
+      <% end %>
+
+      <p class="text-base-content/80 mt-5 text-center text-sm md:mt-6">
+        Remember your password?
+        <%= link_to "Sign in", new_session_path, class: "text-primary ms-1 hover:underline" %>
+      </p>
+    </div>
+  </div>
+<% end %>

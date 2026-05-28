@@ -1,0 +1,49 @@
+<%= render layout: "shared/auth_layout" do %>
+  <div>
+    <div class="text-center">
+      <p class="text-xl font-semibold md:text-2xl">
+        Enter Verification Code
+      </p>
+      <p class="text-base-content/80 text-sm">
+        We sent a 6-digit code to <%= @phone_number %>
+      </p>
+    </div>
+
+    <div class="mt-8">
+      <%= form_with url: confirm_phone_session_path, class: "fieldset mt-2" do |form| %>
+        <%= form.hidden_field :phone_number, value: @phone_number %>
+
+        <!-- Verification Code Field -->
+        <label class="input input-bordered flex items-center gap-2">
+          <%= render 'shared/icons/sms' %>
+          <%= form.text_field :code,
+            placeholder: "123456",
+            autofocus: true,
+            required: true,
+            maxlength: 6,
+            pattern: "[0-9]{6}",
+            inputmode: "numeric",
+            class: "grow text-center text-2xl tracking-widest font-mono" %>
+        </label>
+
+        <p class="text-base-content/60 text-xs mt-2">
+          Code expires in 10 minutes
+        </p>
+
+        <%= render 'shared/forms/submit_button', text: "Verify & Sign In" %>
+      <% end %>
+
+      <div class="mt-5 text-center">
+        <p class="text-base-content/80 text-sm">
+          Didn't receive the code?
+          <%= link_to "Resend", new_phone_session_path, class: "text-primary ms-1 hover:underline" %>
+        </p>
+
+        <p class="text-base-content/80 mt-3 text-sm">
+          Wrong number?
+          <%= link_to "Change phone number", new_phone_session_path, class: "text-primary ms-1 hover:underline" %>
+        </p>
+      </div>
+    </div>
+  </div>
+<% end %>

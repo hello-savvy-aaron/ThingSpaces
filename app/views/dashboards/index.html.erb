@@ -1,0 +1,91 @@
+<div class="space-y-6">
+  <h1 class="text-3xl font-bold">Your Links</h1>
+
+  <!-- Modern Metric Cards -->
+  <div class="grid gap-6 md:grid-cols-3">
+    <!-- Links Card -->
+    <%= link_to user_link_generator_path, class: "block" do %>
+      <div class="card bg-base-100 shadow hover:shadow-lg transition-shadow border border-base-300">
+        <div class="card-body">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm text-base-content/60 font-medium">Links</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <p class="text-4xl font-bold"><%= @user_link_count %></p>
+                <span class="text-sm text-success font-medium flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                  </svg>
+                  100%
+                </span>
+              </div>
+              <p class="text-xs text-base-content/50 mt-2">vs. 0 last period</p>
+            </div>
+            <div class="rounded-full p-2 bg-primary/10">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Blogs Card -->
+    <%= link_to blog_path, class: "block" do %>
+      <div class="card bg-base-100 shadow hover:shadow-lg transition-shadow border border-base-300">
+        <div class="card-body">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm text-base-content/60 font-medium">Blogs</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <p class="text-4xl font-bold">0</p>
+                <span class="text-sm text-base-content/50 font-medium flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 0l-2 2a1 1 0 101.414 1.414L8 10.414l1.293 1.293a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                  </svg>
+                  0%
+                </span>
+              </div>
+              <p class="text-xs text-base-content/50 mt-2">vs. 0 last period</p>
+            </div>
+            <div class="rounded-full p-2 bg-secondary/10">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Settings Card -->
+    <%= link_to edit_profile_path, class: "block" do %>
+      <div class="card bg-base-100 shadow hover:shadow-lg transition-shadow border border-base-300">
+        <div class="card-body">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm text-base-content/60 font-medium">Settings</p>
+              <div class="flex items-baseline gap-2 mt-2">
+                <p class="text-4xl font-bold">Active</p>
+                <span class="text-sm text-success font-medium flex items-center gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                  </svg>
+                  100%
+                </span>
+              </div>
+              <p class="text-xs text-base-content/50 mt-2">Account configured</p>
+            </div>
+            <div class="rounded-full p-2 bg-accent/10">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

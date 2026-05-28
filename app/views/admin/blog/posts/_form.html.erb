@@ -1,0 +1,224 @@
+<%= form_with(model: [:admin, :blog, post], class: "space-y-6") do |form| %>
+  <% if post.errors.any? %>
+    <div class="alert alert-error">
+      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <div>
+        <h3 class="font-bold"><%= pluralize(post.errors.count, "error") %> prohibited this post from being saved:</h3>
+        <ul class="list-disc list-inside">
+          <% post.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Title -->
+  <div class="form-control w-full">
+    <%= form.label :title, class: "label" %>
+    <%= form.text_field :title, class: "input input-bordered w-full", placeholder: "Enter post title" %>
+  </div>
+
+  <!-- Slug (auto-generated but editable) -->
+  <div class="form-control w-full">
+    <%= form.label :slug, "URL Slug (optional - auto-generated from title)", class: "label" %>
+    <%= form.text_field :slug, class: "input input-bordered w-full", placeholder: "my-blog-post" %>
+    <label class="label">
+      <span class="label-text-alt">Leave blank to auto-generate from title</span>
+    </label>
+  </div>
+
+  <!-- Content Format -->
+  <div class="form-control w-full">
+    <%= form.label :content_format, "Content Format", class: "label" %>
+    <div class="flex gap-4">
+      <label class="label cursor-pointer gap-2">
+        <%= form.radio_button :content_format, "html", checked: post.content_format != "markdown", class: "radio" %>
+        <span class="label-text">HTML</span>
+      </label>
+      <label class="label cursor-pointer gap-2">
+        <%= form.radio_button :content_format, "markdown", checked: post.content_format == "markdown", class: "radio" %>
+        <span class="label-text">Markdown</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="form-control w-full">
+    <%= form.label :content, class: "label" %>
+    <%= form.text_area :content, rows: 15, class: "textarea textarea-bordered w-full font-mono text-sm", placeholder: "Write your post content here..." %>
+  </div>
+
+  <!-- Excerpt -->
+  <div class="form-control w-full">
+    <%= form.label :excerpt, "Excerpt (shown in listings)", class: "label" %>
+    <%= form.text_area :excerpt, rows: 3, class: "textarea textarea-bordered w-full", placeholder: "A brief summary of your post (max 500 characters)" %>
+    <label class="label">
+      <span class="label-text-alt">Optional but recommended for SEO</span>
+    </label>
+  </div>
+
+  <div class="divider">SEO & Meta Information</div>
+
+  <!-- Meta Title -->
+  <div class="form-control w-full">
+    <%= form.label :meta_title, "SEO Title (optional - defaults to post title)", class: "label" %>
+    <%= form.text_field :meta_title, class: "input input-bordered w-full", placeholder: "Custom SEO title" %>
+  </div>
+
+  <!-- Meta Description -->
+  <div class="form-control w-full">
+    <%= form.label :meta_description, "SEO Description", class: "label" %>
+    <%= form.text_area :meta_description, rows: 2, class: "textarea textarea-bordered w-full", placeholder: "SEO description (max 160 characters)", maxlength: 160 %>
+  </div>
+
+  <!-- Keywords -->
+  <div class="form-control w-full">
+    <%= form.label :keywords, "Keywords (comma-separated)", class: "label" %>
+    <%= form.text_field :keywords, class: "input input-bordered w-full", placeholder: "qr code, marketing, tutorial" %>
+  </div>
+
+  <div class="divider">Post Settings</div>
+
+  <!-- Category -->
+  <div class="form-control w-full">
+    <%= form.label :category, class: "label" %>
+    <%= form.text_field :category, class: "input input-bordered w-full", placeholder: "e.g., Tutorial, Marketing, Tech" %>
+  </div>
+
+  <!-- Author -->
+  <div class="form-control w-full">
+    <%= form.label :author, class: "label" %>
+    <%= form.text_field :author, class: "input input-bordered w-full", placeholder: "Author name" %>
+  </div>
+
+  <!-- Featured Image -->
+  <div class="form-control w-full" data-controller="image-preview">
+    <%= form.label :featured_image, "Featured Image", class: "label" %>
+
+    <div class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md transition-all duration-300">
+      <div class="card-body p-6">
+        <!-- Header -->
+        <div class="flex items-center gap-2 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-primary">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+          </svg>
+          <span class="font-semibold text-base">Featured Image</span>
+          <span class="badge badge-sm badge-ghost ml-auto">Optional</span>
+        </div>
+
+        <!-- Drop Zone (shown when no file selected) -->
+        <div data-image-preview-target="placeholder" class="<%= 'hidden' if post.featured_image.attached? %>">
+          <div
+            data-image-preview-target="dropzone"
+            data-action="click->image-preview#triggerFileInput"
+            class="border-2 border-dashed border-base-300 rounded-lg p-6 text-center cursor-pointer transition-all duration-300 hover:border-primary hover:bg-primary/5 hover:scale-[1.02]"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 mx-auto mb-3 text-base-content/40">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+            </svg>
+            <p class="text-sm font-medium text-base-content/70 mb-1">Drop image here or click to browse</p>
+            <p class="text-xs text-base-content/50">PNG, JPEG, or WebP (max 5MB)</p>
+          </div>
+        </div>
+
+        <!-- File Preview (shown when file selected) -->
+        <div data-image-preview-target="previewContainer" class="<%= 'hidden' unless post.featured_image.attached? %>">
+          <div class="flex items-center gap-4 p-4 bg-base-200/50 rounded-lg border border-base-300">
+            <!-- Image Thumbnail -->
+            <div class="w-20 h-20 flex-shrink-0 bg-base-300 rounded-lg overflow-hidden">
+              <%= image_tag(post.featured_image.attached? ? post.featured_image : "",
+                  class: "w-full h-full object-cover",
+                  data: { image_preview_target: "preview" }) %>
+            </div>
+
+            <!-- File Info -->
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium truncate" data-image-preview-target="fileName">
+                <%= post.featured_image.attached? ? post.featured_image.filename : "" %>
+              </p>
+              <p class="text-xs text-base-content/60 mt-1" data-image-preview-target="fileSize">
+                <%= post.featured_image.attached? ? number_to_human_size(post.featured_image.byte_size) : "" %>
+              </p>
+              <div class="badge badge-success badge-sm mt-2">Ready</div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-2">
+              <button
+                type="button"
+                data-action="click->image-preview#triggerFileInput"
+                class="btn btn-sm btn-ghost btn-square"
+                title="Replace image"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-action="click->image-preview#clear"
+                class="btn btn-sm btn-ghost btn-square text-error"
+                title="Remove image"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div data-image-preview-target="errorMessage" class="hidden mt-3 p-3 bg-error/10 border border-error/20 rounded-lg">
+          <div class="flex items-center gap-2 text-error text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+            </svg>
+            <span>Error message will appear here</span>
+          </div>
+        </div>
+
+        <!-- Hidden File Input -->
+        <%= form.file_field :featured_image,
+          class: "hidden",
+          accept: "image/png,image/jpeg,image/webp",
+          data: {
+            image_preview_target: "input",
+            action: "change->image-preview#preview"
+          } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Published Date -->
+  <div class="form-control w-full">
+    <%= form.label :published_at, "Publication Date & Time", class: "label" %>
+    <%= form.datetime_local_field :published_at, class: "input input-bordered w-full" %>
+    <label class="label">
+      <span class="label-text-alt">Leave blank to save as draft. Set to future date to schedule publication.</span>
+    </label>
+  </div>
+
+  <!-- Featured -->
+  <div class="form-control">
+    <label class="label cursor-pointer justify-start gap-2">
+      <%= form.check_box :featured, class: "checkbox" %>
+      <span class="label-text font-semibold">Featured Post (shows in hero section)</span>
+    </label>
+    <label class="label">
+      <span class="label-text-alt">Only one post should be featured at a time</span>
+    </label>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Actions -->
+  <div class="flex gap-4">
+    <%= form.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_blog_posts_path, class: "btn btn-outline" %>
+    <% if post.persisted? %>
+      <%= link_to "View Post", blog_post_path(post), class: "btn btn-ghost", target: "_blank" if post.published? %>
+    <% end %>
+  </div>
+<% end %>

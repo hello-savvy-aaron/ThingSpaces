@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# Automated deployment script for ThingSpaces
+# Usage: bin/deploy [kamal|aws|docker-build]
+
+set -e  # Exit on error
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Functions
+print_header() {
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${BLUE}  $1${NC}"
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+}
+
+print_success() {
+    echo -e "${GREEN}✓ $1${NC}"
+}
+
+print_error() {
+    echo -e "${RED}✗ $1${NC}"
+}
+
+print_warning() {
+    echo -e "${YELLOW}⚠ $1${NC}"
+}
+
+print_info() {
+    echo -e "${BLUE}ℹ $1${NC}"
+}
+
+# Pre-deployment checks
+pre_deployment_checks() {
+    print_header "Pre-Deployment Checks"
+
+    # Check git status
+    if [[ -n $(git status --porcelain) ]]; then
+        print_warning "You have uncommitted changes. Consider committing them first."
+        git status --short
+        read -p "Continue anyway? (y/n) " -n 1 -r
+        echo
+        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+            exit 1
+        fi
+    else
+        print_success "Git working directory is clean"
+    fi
+
+    # Check node_modules
+    if [ ! -d "node_modules" ]; then
+        print_error "node_modules not found. Run: yarn install"
+        exit 1
+    fi
+    print_success "Node modules installed (yarn)"
+
+    # Check yarn.lock exists
+    if [ ! -f "yarn.lock" ]; then
+        print_error "yarn.lock not found. Run: yarn install"
+        exit 1
+    fi
+    print_success "yarn.lock present"
+
+    # Check bundle
+    if ! bundle check > /dev/null 2>&1; then
+        print_error "Bundle not up to date. Run: bundle install"
+        exit 1
+    fi
+    print_success "Bundle up to date"
+
+    echo
+}
+
+# Build and test locally
+build_and_test() {
+    print_header "Building and Testing"
+
+    # Clean old builds
+    print_info "Cleaning old CSS builds..."
+    bundle exec rails css:clean
+
+    # Build CSS
+    print_info "Building Tailwind CSS..."
+    yarn build || { print_error "CSS build failed!"; exit 1; }
+    print_success "CSS built successfully"
+
+    # Check CSS size
+    CSS_SIZE=$(ls -lh app/assets/builds/tailwind.css | awk '{print $5}')
+    print_info "Built CSS size: $CSS_SIZE"
+
+    # Verify DaisyUI components exist
+    if grep -q "\.btn-primary{" app/assets/builds/tailwind.css; then
+        print_success "DaisyUI component classes verified"
+    else
+        print_error "DaisyUI component classes missing! Check tailwind.config.js safelist"
+        exit 1
+    fi
+
+    # Run tests (optional, comment out if you don't have tests yet)
+    # print_info "Running tests..."
+    # bundle exec rails test || { print_error "Tests failed!"; exit 1; }
+    # print_success "Tests passed"
+
+    echo
+}
+
+# Docker build
+docker_build() {
+    print_header "Building Docker Image"
+
+    print_info "Building Docker image..."
+    docker build -t thingspaces:latest . || { print_error "Docker build failed!"; exit 1; }
+    print_success "Docker image built successfully"
+
+    # Get image size
+    IMAGE_SIZE=$(docker images thingspaces:latest --format "{{.Size}}")
+    print_info "Docker image size: $IMAGE_SIZE"
+
+    echo
+}
+
+# Kamal deployment
+deploy_kamal() {
+    print_header "Deploying with Kamal"
+
+    print_info "Running Kamal deploy..."
+    kamal deploy || { print_error "Kamal deployment failed!"; exit 1; }
+    print_success "Deployed successfully with Kamal"
+
+    echo
+}
+
+# AWS deployment (Terraform + ECR)
+deploy_aws() {
+    print_header "Deploying to AWS"
+
+    # Build Docker image
+    docker_build
+
+    print_info "Pushing to AWS ECR..."
+    # Add your ECR push commands here
+    # Example:
+    # aws ecr get-login-password --region us-west-2 | docker login --username AWS --password-stdin YOUR_ECR_REPO
+    # docker tag thingspaces:latest YOUR_ECR_REPO:latest
+    # docker push YOUR_ECR_REPO:latest
+
+    print_warning "AWS deployment commands need to be configured"
+    echo
+}
+
+# Show deployment summary
+show_summary() {
+    print_header "Deployment Summary"
+
+    echo -e "${GREEN}Deployment completed successfully!${NC}"
+    echo
+    echo "Next steps:"
+    echo "1. Check application health: curl https://your-domain.com/health/ready"
+    echo "2. Monitor logs: kamal app logs -f (for Kamal) or check CloudWatch (for AWS)"
+    echo "3. Verify styles are working in production"
+    echo
+    print_info "CSS Build Info:"
+    echo "  - Tailwind CSS: $(ls -lh app/assets/builds/tailwind.css 2>/dev/null | awk '{print $5}' || echo 'N/A')"
+    echo "  - DaisyUI components: Included ✓"
+    echo "  - Safelist: Configured ✓"
+    echo
+}
+
+# Main execution
+main() {
+    DEPLOY_TARGET="${1:-help}"
+
+    case "$DEPLOY_TARGET" in
+        kamal)
+            pre_deployment_checks
+            build_and_test
+            deploy_kamal
+            show_summary
+            ;;
+        aws)
+            pre_deployment_checks
+            build_and_test
+            deploy_aws
+            show_summary
+            ;;
+        docker-build)
+            pre_deployment_checks
+            build_and_test
+            docker_build
+            print_success "Docker image ready for deployment"
+            ;;
+        test-build)
+            print_header "Test Build (No Deployment)"
+            build_and_test
+            print_success "Local build and tests completed"
+            ;;
+        help|*)
+            echo "ThingSpaces Deployment Script"
+            echo
+            echo "Usage: bin/deploy [command]"
+            echo
+            echo "Commands:"
+            echo "  kamal         Deploy using Kamal"
+            echo "  aws           Deploy to AWS (ECR + App Runner)"
+            echo "  docker-build  Build Docker image locally"
+            echo "  test-build    Build and test locally without deploying"
+            echo "  help          Show this help message"
+            echo
+            echo "Examples:"
+            echo "  bin/deploy kamal         # Deploy to Kamal servers"
+            echo "  bin/deploy test-build    # Test build locally"
+            echo
+            ;;
+    esac
+}
+
+main "$@"

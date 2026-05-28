@@ -1,0 +1,46 @@
+<%= render layout: "shared/auth_layout" do %>
+  <div>
+    <div class="text-center">
+      <p class="text-xl font-semibold md:text-2xl">
+        Sign in with Text Message
+      </p>
+      <p class="text-base-content/80 text-sm">
+        Enter your phone number to receive a verification code
+      </p>
+    </div>
+
+    <div class="mt-8">
+      <%= form_with url: phone_session_path, class: "fieldset mt-2" do |form| %>
+        <!-- Phone Number Field -->
+        <label class="input input-bordered flex items-center gap-2">
+          <%= render 'shared/icons/phone' %>
+          <%= form.telephone_field :phone_number,
+            placeholder: "+1 (555) 123-4567",
+            autofocus: true,
+            required: true,
+            class: "grow" %>
+        </label>
+
+        <p class="text-base-content/60 text-xs mt-2">
+          Please include your country code (e.g., +1 for US)
+        </p>
+
+        <%= render 'shared/forms/submit_button', text: "Send Verification Code" %>
+      <% end %>
+
+      <div class="mt-5 flex items-center gap-3">
+        <hr class="border-base-300 grow border-dashed" />
+        <span class="text-base-content/80 text-sm">
+          Or
+        </span>
+        <hr class="border-base-300 grow border-dashed" />
+      </div>
+
+      <p class="text-base-content/80 mt-5 text-center text-sm md:mt-6">
+        <%= link_to "Sign in with email", new_session_path, class: "text-primary hover:underline" %>
+        or
+        <%= link_to "create an account", new_registration_path, class: "text-primary hover:underline" %>
+      </p>
+    </div>
+  </div>
+<% end %>

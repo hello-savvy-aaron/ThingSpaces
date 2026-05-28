@@ -1,0 +1,41 @@
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold">Users</h1>
+  </div>
+
+  <% if @users.any? %>
+    <div class="overflow-x-auto">
+      <table class="table table-zebra w-full">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Email Address</th>
+            <th>Roles</th>
+            <th>Created At</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td><%= user.id %></td>
+              <td><%= user.email_address %></td>
+              <td>
+                <% user.roles.each do |role| %>
+                  <span class="badge <%= role.name == 'admin' ? 'badge-error' : 'badge-primary' %> mr-1">
+                    <%= role.name %>
+                  </span>
+                <% end %>
+              </td>
+              <td><%= l(user.created_at, format: :short) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="alert">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-info shrink-0 w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <span>No users yet.</span>
+    </div>
+  <% end %>
+</div>

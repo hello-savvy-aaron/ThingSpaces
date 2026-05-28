@@ -1,0 +1,20 @@
+<%
+  # Parameters:
+  # - text: button text (required)
+  # - wide: boolean for btn-wide class (default: true)
+  # - show_arrow: boolean to show arrow icon (default: true)
+  # - classes: additional CSS classes (optional)
+
+  is_wide = local_assigns.fetch(:wide, true)
+  show_arrow = local_assigns.fetch(:show_arrow, true)
+  additional_classes = local_assigns[:classes] || ""
+%>
+
+<div class="mt-4 flex justify-end">
+  <button type="submit" class="btn btn-primary <%= 'btn-wide' if is_wide %> gap-3 md:mt-2 <%= additional_classes %>">
+    <span><%= text %></span>
+    <% if show_arrow %>
+      <%= render 'shared/icons/arrow_right' %>
+    <% end %>
+  </button>
+</div>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+  <html class="h-full group/html dark" data-controller="theme-switcher analytics" data-theme="synthwave" data-theme-switcher-environment-value="<%= Rails.env %>">
+    <head>
+
+      <%# SEO Meta Tags %>
+      <% meta = @meta_tags || default_meta_tags %>
+      <title><%= meta[:title] || content_for(:title) || "ThingSpaces" %></title>
+      <meta name="description" content="<%= meta[:description] %>">
+      <meta name="keywords" content="<%= meta[:keywords] %>">
+
+      <%# Open Graph / Facebook %>
+      <meta property="og:type" content="<%= meta[:og][:type] %>">
+      <meta property="og:url" content="<%= meta[:og][:url] %>">
+      <meta property="og:title" content="<%= meta[:og][:title] %>">
+      <meta property="og:description" content="<%= meta[:og][:description] %>">
+      <% if meta[:og][:image].present? %>
+        <meta property="og:image" content="<%= meta[:og][:image] %>">
+      <% end %>
+      <meta property="og:site_name" content="<%= meta[:site_name] %>">
+
+      <%# Twitter %>
+      <meta property="twitter:card" content="<%= meta[:twitter][:card] %>">
+      <meta property="twitter:url" content="<%= meta[:og][:url] %>">
+      <meta property="twitter:title" content="<%= meta[:twitter][:title] %>">
+      <meta property="twitter:description" content="<%= meta[:twitter][:description] %>">
+      <% if meta[:twitter][:image].present? %>
+        <meta property="twitter:image" content="<%= meta[:twitter][:image] %>">
+      <% end %>
+
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <meta n ame="apple-mobile-web-app-capable" content="yes">
+      <meta name="mobile-web-app-capable" content="yes">
+      <%= csrf_meta_tags %>
+      <%= csp_meta_tag %>
+
+      <%= yield :head %>
+
+      <%# Structured Data for SEO/AIO/AEO %>
+      <%= content_for?(:structured_data) ? yield(:structured_data) : web_application_schema %>
+
+      <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+      <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+      <link rel="icon" href="/icon.png" type="image/png">
+      <link rel="icon" href="/icon.svg" type="image/svg+xml">
+      <link rel="apple-touch-icon" href="/icon.png">
+      <%# Load Tailwind CSS from builds directory (compiled by npm) %>
+      <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+      <%# Load application-specific styles %>
+      <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+      <%= javascript_importmap_tags %>
+
+      <%# Iconify for icon support %>
+      <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  </head>
+
+    <body class="<%= authenticated? ? '' : 'h-full' %>">
+      <% if authenticated? %>
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
+        <%= render 'shared/sidebar' %>
+
+        <div class="lg:pl-72 flex flex-col min-h-screen bg-base-200">
+          <div class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-xs sm:gap-x-6 sm:px-6 lg:px-8 dark:border-white/10 dark:bg-gray-900 dark:shadow-none">
+            <button type="button" command="show-modal" commandfor="sidebar" class="-m-2.5 p-2.5 text-gray-700 hover:text-gray-900 lg:hidden dark:text-gray-400 dark:hover:text-white">
+              <span class="sr-only">Open sidebar</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" data-slot="icon" aria-hidden="true" class="size-8">
+                <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <div aria-hidden="true" class="h-6 w-px bg-gray-200 lg:hidden dark:bg-white/10"></div>
+
+            <div class="flex flex-1 justify-end gap-x-4 self-stretch lg:gap-x-6">
+              <div class="flex items-center gap-x-4 lg:gap-x-6">
+                <div class="relative" data-controller="dropdown">
+                  <button type="button" data-action="click->dropdown#toggle" class="btn btn-ghost flex items-center gap-2">
+                    <span class="text-sm font-semibold"><%= Current.user&.email_address %></span>
+                    <svg viewBox="0 0 20 20" fill="currentColor" class="size-5 opacity-70">
+                      <path d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" fill-rule="evenodd" />
+                    </svg>
+                  </button>
+                  <ul data-dropdown-target="menu" class="hidden absolute right-0 mt-2 menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg">
+                    <li>
+                      <%= link_to edit_profile_path, class: "flex items-center gap-2" do %>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                        Profile
+                      <% end %>
+                    </li>
+                    <li>
+                      <%= link_to session_path, data: { turbo_method: :delete }, class: "flex items-center gap-2" do %>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+                        </svg>
+                        Sign out
+                      <% end %>
+                    </li>
+                  </ul>
+                </div>
+
+                <div aria-hidden="true" class="hidden lg:block lg:h-6 lg:w-px lg:bg-gray-200 dark:lg:bg-white/10"></div>
+
+                <%= render 'shared/theme_switcher' %>
+              </div>
+            </div>
+          </div>
+
+          <main class="flex-1 py-10">
+            <div class="px-4 sm:px-6 lg:px-8">
+              <%= yield %>
+            </div>
+          </main>
+
+          <%= render 'shared/authenticated_footer' %>
+        </div>
+      <% else %>
+        <%= yield %>
+      <% end %>
+    </body>
+</html>

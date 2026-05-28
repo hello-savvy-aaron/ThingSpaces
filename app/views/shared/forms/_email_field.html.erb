@@ -1,0 +1,42 @@
+<%
+  # Parameters:
+  # - form: form builder object (required)
+  # - field_name: symbol for the field name (default: :email_address)
+  # - label: string for the label text (default: "Email Address")
+  # - show_label: boolean to show/hide label (default: true)
+  # - placeholder: string for placeholder (default: "Email Address")
+  # - value: prefill value (optional)
+  # - autocomplete: string for autocomplete attribute (default: "email")
+  # - required: boolean (default: true)
+  # - autofocus: boolean (default: false)
+
+  field_name = local_assigns[:field_name] || :email_address
+  label_text = local_assigns[:label] || "Email Address"
+  show_label = local_assigns.fetch(:show_label, true)
+  placeholder = local_assigns[:placeholder] || "Email Address"
+  autocomplete_attr = local_assigns[:autocomplete] || "email"
+  is_required = local_assigns.fetch(:required, true)
+  is_autofocus = local_assigns.fetch(:autofocus, false)
+%>
+
+<% if show_label %>
+  <div class="form-control">
+    <label class="label">
+      <span class="label-text"><%= label_text %></span>
+    </label>
+<% else %>
+  <div class="space-y-2">
+    <%= form.label field_name, label_text, class: "fieldset-label", for: "email" %>
+<% end %>
+    <label class="input input-bordered flex items-center gap-2">
+      <%= render 'shared/icons/email' %>
+      <%= form.email_field field_name,
+          id: "email",
+          required: is_required,
+          autofocus: is_autofocus,
+          autocomplete: autocomplete_attr,
+          placeholder: placeholder,
+          value: local_assigns[:value],
+          class: "grow" %>
+    </label>
+  </div>

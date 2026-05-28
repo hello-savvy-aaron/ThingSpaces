@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -e
+
+echo "Setting up Docker Buildx multi-platform builder..."
+
+# Check if mybuilder exists (supports AMD64 + ARM64)
+if docker buildx inspect mybuilder &>/dev/null; then
+  echo "Using existing mybuilder..."
+  docker buildx use mybuilder
+else
+  # Create new builder with proper platform support
+  echo "Creating new multi-arch builder..."
+  docker buildx create --name mybuilder --driver docker-container --use
+  docker buildx inspect --bootstrap
+fi
+
+echo "✅ Multi-arch builder ready"
+echo "Supported platforms:"
+docker buildx inspect mybuilder | grep "Platforms:" | head -1

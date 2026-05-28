@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html class="h-full group/html dark" data-controller="theme-switcher analytics" data-theme="synthwave" data-theme-switcher-environment-value="<%= Rails.env %>">
+  <head>
+    <%# SEO Meta Tags %>
+    <% meta = @meta_tags || default_meta_tags %>
+    <title><%= meta[:title] || content_for(:title) || "ThingSpaces" %></title>
+    <meta name="description" content="<%= meta[:description] %>">
+    <meta name="keywords" content="<%= meta[:keywords] %>">
+
+    <%# Open Graph / Facebook %>
+    <meta property="og:type" content="<%= meta[:og][:type] %>">
+    <meta property="og:url" content="<%= meta[:og][:url] %>">
+    <meta property="og:title" content="<%= meta[:og][:title] %>">
+    <meta property="og:description" content="<%= meta[:og][:description] %>">
+    <% if meta[:og][:image].present? %>
+      <meta property="og:image" content="<%= meta[:og][:image] %>">
+    <% end %>
+    <meta property="og:site_name" content="<%= meta[:site_name] %>">
+
+    <%# Twitter %>
+    <meta property="twitter:card" content="<%= meta[:twitter][:card] %>">
+    <meta property="twitter:url" content="<%= meta[:og][:url] %>">
+    <meta property="twitter:title" content="<%= meta[:twitter][:title] %>">
+    <meta property="twitter:description" content="<%= meta[:twitter][:description] %>">
+    <% if meta[:twitter][:image].present? %>
+      <meta property="twitter:image" content="<%= meta[:twitter][:image] %>">
+    <% end %>
+
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Structured Data for SEO/AIO/AEO %>
+    <%= content_for?(:structured_data) ? yield(:structured_data) : web_application_schema %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Load Tailwind CSS from builds directory (compiled by npm) %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%# Load application-specific styles %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+
+    <%# Iconify for icon support %>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  </head>
+
+  <body class="h-full">
+    <%= yield %>
+  </body>
+</html>

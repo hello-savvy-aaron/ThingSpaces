@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -e
+
+# Configuration
+export AWS_PROFILE=app-studio
+AWS_REGION="us-east-1"
+AWS_ACCOUNT_ID="320214163020"
+ECR_REPO="thing-spaces-production"
+ECR_URL="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}"
+TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+
+echo "🚀 Multi-Arch Production Deployment"
+echo "===================================="
+echo "Repository: ${ECR_URL}"
+echo "Timestamp: ${TIMESTAMP}"
+echo ""
+
+# Step 1: ECR Login
+echo "🔐 Logging into ECR..."
+aws ecr get-login-password --region ${AWS_REGION} | \
+  docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+echo "✅ ECR login successful"
+echo ""
+
+# Step 2: Build and Push Multi-Arch Image
+echo "🔨 Building multi-architecture image (AMD64 + ARM64)..."
+echo "This will take several minutes as it builds for both platforms..."
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  --push \
+  --no-cache \
+  -t ${ECR_URL}:latest \
+  -t ${ECR_URL}:${TIMESTAMP} \
+  .
+echo "✅ Multi-arch image pushed to ECR"
+echo ""
+
+# Step 3: Get Image Digest
+echo "🔍 Getting image digest..."
+DIGEST=$(docker buildx imagetools inspect ${ECR_URL}:latest --format '{{.Manifest.Digest}}')
+echo "Digest: ${DIGEST}"
+echo ""
+
+# Step 4: Update Terraform
+echo "📝 Updating Terraform configuration..."
+cd terraform
+
+# Update image_identifier with new digest
+sed -i.bak "s|image_identifier.*=.*|image_identifier      = \"${ECR_URL}@${DIGEST}\"|" main.tf
+
+# Update DEPLOY_TIMESTAMP
+DEPLOY_TS=$(date +%Y-%m-%d-%H-%M-%S)
+sed -i.bak "s|DEPLOY_TIMESTAMP.*=.*|DEPLOY_TIMESTAMP         = \"${DEPLOY_TS}\"  # Multi-arch deployment|" main.tf
+
+echo "✅ Terraform updated"
+echo ""
+
+# Step 5: Show changes and prompt
+echo "📋 Changes to be applied:"
+git diff main.tf | grep "^[+-]" | grep -v "^[+-][+-][+-]" || echo "No changes detected"
+echo ""
+
+read -p "Apply Terraform changes? (y/N) " -n 1 -r
+echo ""
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+  echo "🚀 Deploying to AWS App Runner..."
+  terraform apply -auto-approve
+  echo ""
+  echo "✅ Deployment initiated!"
+  echo ""
+  echo "Monitor deployment status:"
+  echo "  aws apprunner list-operations --service-arn \$(terraform output -raw apprunner_service_arn) --region ${AWS_REGION}"
+else
+  echo "⏭️  Skipping Terraform apply"
+  echo "Run manually with: cd terraform && terraform apply"
+fi
+
+cd ..
+
+echo ""
+echo "🎉 Deployment script complete!"
+echo ""
+echo "Image Details:"
+echo "  Multi-arch: ${ECR_URL}:latest"
+echo "  Timestamp: ${ECR_URL}:${TIMESTAMP}"
+echo "  Digest: ${DIGEST}"
+echo ""
+echo "Supported architectures: linux/amd64, linux/arm64"

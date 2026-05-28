@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+
+echo "🔢 Bumping version before deployment..."
+
+# Bump patch version (0.1.0 -> 0.1.1)
+bundle exec rake version:bump_patch
+
+# Get new version
+NEW_VERSION=$(cat VERSION)
+echo "✅ Version bumped to: $NEW_VERSION"
+
+# Commit version change
+git add VERSION
+git commit -m "Bump version to $NEW_VERSION [skip ci]" || true
+
+echo "💡 Don't forget to push the version commit and tag after deployment!"
+echo "   git push origin main"
+echo "   bundle exec rake version:tag"
+echo "   git push origin v$NEW_VERSION"

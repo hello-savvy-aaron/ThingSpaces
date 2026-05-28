@@ -1,0 +1,248 @@
+<div class="min-h-screen bg-base-200 p-4 md:p-8">
+  <div class="mx-auto max-w-7xl">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold">Analytics Dashboard</h1>
+      <p class="mt-2 text-base-content/70">Monitor your site traffic and performance</p>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <div class="mb-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <!-- Today's Page Views -->
+      <div class="stats shadow">
+        <div class="stat">
+          <div class="stat-title">Today's Page Views</div>
+          <div class="stat-value text-primary"><%= @stats[:today][:page_views] %></div>
+          <div class="stat-desc">
+            <%= @stats[:yesterday][:page_views] %> yesterday
+            <% if @stats[:today][:page_views] > @stats[:yesterday][:page_views] %>
+              <span class="text-success">↗︎</span>
+            <% else %>
+              <span class="text-error">↘︎</span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's QR Clicks -->
+      <div class="stats shadow">
+        <div class="stat">
+          <div class="stat-title">Today's QR Clicks</div>
+          <div class="stat-value text-secondary"><%= @stats[:today][:qr_clicks] %></div>
+          <div class="stat-desc"><%= @stats[:yesterday][:qr_clicks] %> yesterday</div>
+        </div>
+      </div>
+
+      <!-- Today's Signups -->
+      <div class="stats shadow">
+        <div class="stat">
+          <div class="stat-title">Today's Beta Signups</div>
+          <div class="stat-value text-accent"><%= @stats[:today][:beta_signups] %></div>
+          <div class="stat-desc"><%= @stats[:yesterday][:beta_signups] %> yesterday</div>
+        </div>
+      </div>
+
+      <!-- Today's Unique Visitors -->
+      <div class="stats shadow">
+        <div class="stat">
+          <div class="stat-title">Today's Unique IPs</div>
+          <div class="stat-value"><%= @stats[:today][:unique_ips] %></div>
+          <div class="stat-desc"><%= @stats[:yesterday][:unique_ips] %> yesterday</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 Day & 30 Day Stats -->
+    <div class="mb-8 grid gap-4 md:grid-cols-2">
+      <!-- 7 Day Stats Card -->
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Last 7 Days</h2>
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-base-content/70">Page Views:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_7_days][:page_views]) %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">QR Clicks:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_7_days][:qr_clicks]) %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">Beta Signups:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_7_days][:beta_signups]) %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">Registrations:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_7_days][:registrations]) %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">Unique IPs:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_7_days][:unique_ips]) %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 30 Day Stats Card -->
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Last 30 Days</h2>
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-base-content/70">Page Views:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_30_days][:page_views]) %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">QR Clicks:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_30_days][:qr_clicks]) %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">Beta Signups:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_30_days][:beta_signups]) %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">Registrations:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_30_days][:registrations]) %></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-base-content/70">Unique IPs:</span>
+              <span class="font-bold"><%= number_with_delimiter(@stats[:last_30_days][:unique_ips]) %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Code Stats -->
+    <div class="mb-8">
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title mb-4">QR Code Stats</h2>
+          <div class="grid gap-4 md:grid-cols-3">
+            <div class="stat bg-base-200 rounded-lg p-4">
+              <div class="stat-title">Total QR Codes</div>
+              <div class="stat-value text-primary"><%= number_with_delimiter(@user_link_stats[:total_codes]) %></div>
+            </div>
+            <div class="stat bg-base-200 rounded-lg p-4">
+              <div class="stat-title">Total Clicks</div>
+              <div class="stat-value text-secondary"><%= number_with_delimiter(@user_link_stats[:total_clicks]) %></div>
+            </div>
+            <div class="stat bg-base-200 rounded-lg p-4">
+              <div class="stat-title">Codes with Clicks</div>
+              <div class="stat-value text-accent"><%= number_with_delimiter(@user_link_stats[:codes_with_clicks]) %></div>
+            </div>
+          </div>
+
+          <!-- Most Clicked QR Codes -->
+          <% if @most_clicked_user_links.any? %>
+            <div class="mt-6">
+              <h3 class="text-lg font-bold mb-3">Most Clicked QR Codes</h3>
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Short Code</th>
+                      <th>URL</th>
+                      <th>Clicks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% @most_clicked_user_links.each do |qr_data| %>
+                      <tr>
+                        <td>
+                          <code class="badge badge-outline"><%= qr_data[:short_code] %></code>
+                        </td>
+                        <td class="max-w-md truncate">
+                          <%= qr_data[:url] %>
+                        </td>
+                        <td>
+                          <span class="badge badge-primary"><%= number_with_delimiter(qr_data[:clicks]) %></span>
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Event Breakdown & Referrers -->
+    <div class="mb-8 grid gap-4 md:grid-cols-2">
+      <!-- Event Breakdown -->
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Event Breakdown (7 days)</h2>
+          <div class="space-y-2">
+            <% @event_breakdown.each do |event_name, count| %>
+              <div class="flex justify-between items-center">
+                <span class="text-sm"><%= event_name.humanize %></span>
+                <div class="flex items-center gap-2">
+                  <progress
+                    class="progress progress-primary w-32"
+                    value="<%= count %>"
+                    max="<%= @event_breakdown.values.max %>">
+                  </progress>
+                  <span class="badge"><%= number_with_delimiter(count) %></span>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Referrers -->
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">Top Referrers (7 days)</h2>
+          <% if @top_referrers.any? %>
+            <div class="space-y-2">
+              <% @top_referrers.each do |referrer, count| %>
+                <div class="flex justify-between items-center">
+                  <span class="text-sm truncate max-w-[200px]"><%= referrer %></span>
+                  <span class="badge badge-secondary"><%= number_with_delimiter(count) %></span>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-base-content/70 text-sm">No referrer data yet</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Stats -->
+    <div class="mb-8">
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title">User Stats</h2>
+          <div class="grid gap-4 md:grid-cols-4">
+            <div class="stat bg-base-200 rounded-lg p-4">
+              <div class="stat-title">Total Users</div>
+              <div class="stat-value text-sm"><%= number_with_delimiter(@user_stats[:total_users]) %></div>
+            </div>
+            <div class="stat bg-base-200 rounded-lg p-4">
+              <div class="stat-title">Users with QR Codes</div>
+              <div class="stat-value text-sm"><%= number_with_delimiter(@user_stats[:users_with_user_links]) %></div>
+            </div>
+            <div class="stat bg-base-200 rounded-lg p-4">
+              <div class="stat-title">Authenticated Events</div>
+              <div class="stat-value text-sm"><%= number_with_delimiter(@user_stats[:authenticated_events]) %></div>
+            </div>
+            <div class="stat bg-base-200 rounded-lg p-4">
+              <div class="stat-title">Anonymous Events</div>
+              <div class="stat-value text-sm"><%= number_with_delimiter(@user_stats[:anonymous_events]) %></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Home -->
+    <div class="text-center">
+      <%= link_to "← Back to Home", root_path, class: "btn btn-outline" %>
+    </div>
+  </div>
+</div>

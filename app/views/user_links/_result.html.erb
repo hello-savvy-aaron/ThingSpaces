@@ -1,0 +1,101 @@
+<div class="text-center space-y-4" data-short-url="<%= short_url %>" data-friendly-slug="<%= friendly_slug %>" data-friendly-url="<%= friendly_url %>" data-user-link-id="<%= user_link.id %>">
+  <div class="divider">Your QR Code</div>
+
+  <!-- QR Code Display -->
+  <div class="flex justify-center p-4 sm:p-6 bg-white rounded-lg"
+       data-svg="<%= svg %>"
+       data-url="<%= url %>"
+       data-qr-modal-target="qrResult">
+    <div class="w-48 h-48 sm:w-64 sm:h-64 md:w-80 md:h-80">
+      <%= svg.html_safe %>
+    </div>
+  </div>
+
+  <!-- Photo Display (if photo attached) -->
+  <% if user_link.photo.attached? %>
+    <div class="mt-4">
+      <div class="divider">Your Photo</div>
+      <div class="flex justify-center p-4 bg-base-100 rounded-lg">
+        <%= image_tag user_link.photo, alt: "Uploaded photo", class: "rounded-lg max-h-64 mx-auto border-2 border-base-300" %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Friendly URL Display (Primary) -->
+  <div id="friendly-slug-display" class="form-control w-full text-left hidden">
+    <label class="label">
+      <span class="label-text font-semibold">Friendly URL</span>
+    </label>
+    <div class="flex gap-2">
+      <input type="text"
+             readonly
+             value=""
+             data-qr-modal-target="friendlySlugInput"
+             data-action="click->qr-modal#selectFriendlySlug"
+             class="input input-bordered w-full bg-base-200 cursor-pointer select-all text-sm" />
+      <button type="button"
+              data-action="click->qr-modal#copyFriendlySlug"
+              class="btn btn-outline btn-sm flex items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+        </svg>
+        Copy
+      </button>
+    </div>
+    <div data-qr-modal-target="copySlugSuccess" class="alert alert-success mt-2 hidden">
+      <span>✓ Friendly URL copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Short URL Display (Secondary) -->
+  <div id="short-url-display" class="form-control w-full text-left hidden">
+    <label class="label">
+      <span class="label-text font-semibold">Short URL</span>
+    </label>
+    <div class="flex gap-2">
+      <input type="text"
+             readonly
+             value=""
+             data-qr-modal-target="shortUrlInput"
+             data-action="click->qr-modal#selectShortUrl"
+             class="input input-bordered w-full bg-base-200 cursor-pointer select-all text-sm" />
+      <button type="button"
+              data-action="click->qr-modal#copyShortUrl"
+              class="btn btn-outline btn-sm flex items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+        </svg>
+        Copy
+      </button>
+    </div>
+    <div data-qr-modal-target="copySuccess" class="alert alert-success mt-2 hidden">
+      <span>✓ Short URL copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Optional Name Field (Hidden by default, for post-generation editing) -->
+  <div class="form-control w-full text-left hidden">
+    <label class="label">
+      <span class="label-text">Name (optional)</span>
+      <span data-qr-modal-target="nameCheckmark" class="label-text-alt text-success hidden">✓ Saved</span>
+    </label>
+    <input type="text"
+           placeholder="Give this QR code a name..."
+           data-qr-modal-target="nameField"
+           data-action="blur->qr-modal#saveName keydown.enter->qr-modal#saveName keydown.tab->qr-modal#saveName"
+           class="input input-bordered w-full" />
+  </div>
+
+  <!-- Optional Email Field (Hidden by default, for post-generation editing) -->
+  <div class="form-control w-full text-left hidden">
+    <label class="label">
+      <span class="label-text">Email (optional - we'll send you your QR code!)</span>
+      <span data-qr-modal-target="emailCheckmark" class="label-text-alt text-success hidden">✓ Sent</span>
+    </label>
+    <input type="email"
+           placeholder="your@email.com"
+           data-qr-modal-target="emailField"
+           data-action="blur->qr-modal#saveEmail keydown.enter->qr-modal#saveEmail keydown.tab->qr-modal#saveEmail"
+           class="input input-bordered w-full" />
+  </div>
+</div>

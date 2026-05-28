@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .header {
+        text-align: center;
+        padding: 20px 0;
+        border-bottom: 2px solid #4F46E5;
+      }
+      .content {
+        padding: 30px 0;
+      }
+      .button {
+        display: inline-block;
+        padding: 12px 24px;
+        background-color: #4F46E5;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        margin: 20px 0;
+      }
+      .footer {
+        text-align: center;
+        padding: 20px 0;
+        border-top: 1px solid #ddd;
+        color: #666;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🎉 Welcome to ThingSpaces Beta!</h1>
+    </div>
+
+    <div class="content">
+      <p>Hi there!</p>
+
+      <p>
+        Thanks for signing up for early access to <strong>ThingSpaces</strong>!
+        We're excited to have you on board.
+      </p>
+
+      <p>
+        You've successfully joined our beta waitlist with <strong><%= @beta_signup.email_address %></strong>.
+        We're working hard to get everything ready, and we'll send you an invite as soon as we launch.
+      </p>
+
+      <p>
+        In the meantime, here's what you can expect:
+      </p>
+
+      <ul>
+        <li>Early access to all features before the public release</li>
+        <li>Direct communication with our team</li>
+        <li>A chance to shape the product with your feedback</li>
+      </ul>
+
+      <p>
+        Stay tuned! We'll be in touch soon.
+      </p>
+
+      <p>
+        Best regards,<br>
+        The ThingSpaces Team
+      </p>
+    </div>
+
+    <div class="footer">
+      <p>
+        This email was sent to <%= @beta_signup.email_address %> because you signed up
+        for the ThingSpaces beta program.
+      </p>
+    </div>
+  </body>
+</html>

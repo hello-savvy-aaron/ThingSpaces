@@ -1,0 +1,105 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <!-- Header -->
+  <div class="text-center mb-16">
+    <h1 class="text-4xl font-bold mb-4">Frequently Asked Questions</h1>
+    <p class="text-xl text-base-content/70 max-w-3xl mx-auto">
+      Everything you need to know about creating and using QR codes with ThingSpaces
+    </p>
+  </div>
+
+  <!-- FAQ Grid -->
+  <div class="max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">What is a QR code?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          A QR code (Quick Response code) is a two-dimensional barcode that can be scanned by smartphones to quickly access information, websites, or apps. QR codes are widely used in marketing, payments, event tickets, and product packaging.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">How do I create a QR code?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          Simply enter any URL in the input field on our <%= link_to "generator page", user_link_generator_path, class: "link link-primary" %> and click "Generate QR Code". Your QR code will be created instantly with a memorable short link that's easy to share.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">Are QR codes free to create?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          Yes! ThingSpaces QR code generator is 100% free with no sign-up required. Create unlimited QR codes for personal or commercial use without any restrictions or hidden fees.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">What makes ThingSpaces different?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          Unlike other QR code generators that create random alphanumeric codes (like "qr.io/x7k9p2"), ThingSpaces generates memorable short links (like "happy-dolphin") that are easy to share verbally and remember. Our QR codes also never expire and work forever.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">Can I download my QR code?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          Yes! You can download your QR code in high-quality SVG format, which is perfect for printing at any size without losing quality. SVG files work with all design software and can be easily converted to other formats (PNG, JPG) if needed.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">Do QR codes expire?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          No! QR codes created with ThingSpaces never expire. Once created, your QR code and short link will work indefinitely at no cost. There are no time limits or usage restrictions.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">Can I customize my short URL?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          Yes! When creating a QR code, you have the option to customize your short URL with your own custom code. Otherwise, we'll automatically generate a friendly, memorable code for you.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">Do I need to create an account?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          No account is required to create QR codes. However, creating a free account allows you to manage all your QR codes in one place, add photos, and track your links.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">What happens to my data?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          We respect your privacy. We store only the URL you want to shorten and basic metadata (creation date, IP address). We never sell your data to third parties. See our <%= link_to "Privacy Policy", privacy_path, class: "link link-primary" %> for details.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">Are my links and photos secure?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          Yes! All data is transmitted over HTTPS with SSL/TLS encryption. Photos uploaded by authenticated users are stored securely on AWS S3 with server-side AES256 encryption at rest. Access to your photos is private by default - only you and people with your QR code link can view them. We implement industry-standard security practices including encrypted storage, secure authentication, and regular security audits.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold text-base-content">Can I use QR codes for commercial purposes?</h2>
+        <p class="text-base-content/70 leading-relaxed">
+          Absolutely! You can use ThingSpaces QR codes for any legal commercial purpose including marketing campaigns, product packaging, business cards, event tickets, and more. There are no usage restrictions.
+        </p>
+      </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="text-center mt-16 pt-16 border-t border-base-300">
+      <h3 class="text-2xl font-bold mb-4">Still have questions?</h3>
+      <p class="text-base-content/70 mb-6">
+        Can't find the answer you're looking for? Feel free to reach out to our team.
+      </p>
+      <%= link_to user_link_generator_path, class: "btn btn-primary btn-lg" do %>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+        </svg>
+        <span>Create Your First QR Code</span>
+      <% end %>
+    </div>
+  </div>
+</div>

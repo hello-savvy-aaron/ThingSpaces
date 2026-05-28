@@ -1,0 +1,48 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# == Schema Information
+#
+# Table name: user_links
+#
+#  id            :bigint           not null, primary key
+#  code          :string           not null
+#  friendly_code :string
+#  metadata      :json
+#  name          :string
+#  short_code    :string
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  user_id       :bigint
+#
+# Indexes
+#
+#  index_user_links_on_code           (code) UNIQUE
+#  index_user_links_on_created_at     (created_at)
+#  index_user_links_on_friendly_code  (friendly_code) UNIQUE
+#  index_user_links_on_short_code     (short_code) UNIQUE
+#  index_user_links_on_user_id        (user_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
+one:
+  code: "123e4567-e89b-12d3-a456-426614174000"
+  short_code: "abc123"
+  friendly_code: "happy-dolphin"
+  metadata: { url: "https://example.com" }
+  user_id: 1
+
+two:
+  code: "223e4567-e89b-12d3-a456-426614174000"
+  short_code: "xyz789"
+  friendly_code: "clever-tiger"
+  metadata: { url: "https://test.com" }
+  user_id: 1
+
+anonymous:
+  code: "323e4567-e89b-12d3-a456-426614174000"
+  short_code: "def456"
+  friendly_code: "brave-lion"
+  metadata: { url: "https://anonymous.com" }
+  user_id: null

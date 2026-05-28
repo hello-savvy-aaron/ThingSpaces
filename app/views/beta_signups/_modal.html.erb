@@ -1,0 +1,12 @@
+<dialog id="beta-modal"
+        data-beta-modal-target="modal"
+        class="modal modal-bottom sm:modal-middle"
+        data-action="click->beta-modal#closeOnBackdropClick keydown->beta-modal#closeOnEscape">
+
+  <div class="modal-box relative" id="beta-modal-content">
+    <%= render "beta_signups/form", beta_signup: @beta_signup || BetaSignup.new %>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>

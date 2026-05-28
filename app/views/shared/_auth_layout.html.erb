@@ -1,0 +1,61 @@
+<%# Nexus-inspired split-screen auth layout %>
+<div class="min-h-screen flex">
+  <%# Left Side: Illustration and Testimonial %>
+  <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5 relative items-center justify-center p-12">
+    <%# Illustration Container %>
+    <div class="relative w-full max-w-xl h-full flex items-center justify-center">
+      <%# Main illustration image %>
+      <div class="relative w-full">
+        <%= image_tag "auth/auth-side.jpg", class: "w-full h-auto rounded-3xl shadow-2xl object-cover dark:hidden", alt: "Auth illustration", style: "max-height: 600px;" %>
+        <%= image_tag "auth/auth-side-dark.jpg", class: "hidden w-full h-auto rounded-3xl shadow-2xl object-cover dark:block", alt: "Auth illustration", style: "max-height: 600px;" %>
+
+        <%# Testimonial Card Overlay - positioned at bottom %>
+        <div class="absolute bottom-0 left-0 right-0 mx-6 mb-6 bg-base-100 rounded-2xl shadow-2xl p-6 backdrop-blur-sm bg-opacity-95">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="avatar">
+              <div class="mask mask-circle w-14">
+                <%= image_tag "avatars/3.png", alt: "Avatar" %>
+              </div>
+            </div>
+            <div class="flex-1">
+              <p class="font-bold text-base">Jason Ihaia</p>
+              <p class="text-sm text-base-content/60">CEO@Mashbot</p>
+            </div>
+            <div class="flex items-center gap-0.5">
+              <span class="iconify lucide--star text-warning size-4 fill-current"></span>
+              <span class="iconify lucide--star text-warning size-4 fill-current"></span>
+              <span class="iconify lucide--star text-warning size-4 fill-current"></span>
+              <span class="iconify lucide--star text-warning size-4 fill-current"></span>
+              <span class="iconify lucide--star text-warning size-4 fill-current"></span>
+            </div>
+          </div>
+          <p class="text-sm text-base-content/80 leading-relaxed">
+            This platform transformed the way we work. AI-driven tools have never been this intuitive!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# Right Side: Form Content %>
+  <div class="w-full lg:w-1/2 flex items-center justify-center p-6 lg:p-12 bg-base-100">
+    <div class="w-full max-w-md">
+      <%# Header with Logo and Theme Toggle %>
+      <div class="flex items-center justify-between mb-12">
+        <%= link_to root_path do %>
+          <div class="w-32" style="aspect-ratio: 5 / 1;">
+            <%= image_tag "logo/logo-light.svg", alt: "ThingSpaces", class: "w-full h-full object-contain block dark:hidden", loading: "eager" %>
+            <%= image_tag "logo/logo-dark.svg", alt: "ThingSpaces", class: "w-full h-full object-contain hidden dark:block", loading: "eager" %>
+          </div>
+        <% end %>
+
+        <div class="btn btn-ghost btn-circle btn-sm">
+          <%= render 'shared/theme_switcher' %>
+        </div>
+      </div>
+
+      <%# Main Form Content %>
+      <%= yield %>
+    </div>
+  </div>
+</div>

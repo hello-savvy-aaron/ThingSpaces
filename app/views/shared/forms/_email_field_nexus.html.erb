@@ -1,0 +1,36 @@
+<%
+  # Parameters:
+  # - form: form builder object (required)
+  # - field_name: symbol for the field name (default: :email_address)
+  # - label: string for the label text (default: "Email Address")
+  # - placeholder: string for placeholder (default: "Email Address")
+  # - value: prefill value (optional)
+  # - autocomplete: string for autocomplete attribute (default: "email")
+  # - required: boolean (default: true)
+  # - autofocus: boolean (default: false)
+
+  field_name = local_assigns[:field_name] || :email_address
+  label_text = local_assigns[:label] || "Email Address"
+  placeholder = local_assigns[:placeholder] || "Email Address"
+  autocomplete_attr = local_assigns[:autocomplete] || "email"
+  is_required = local_assigns.fetch(:required, true)
+  is_autofocus = local_assigns.fetch(:autofocus, false)
+%>
+
+<fieldset class="fieldset">
+  <legend class="fieldset-legend"><%= label_text %></legend>
+  <label class="input input-bordered flex items-center gap-2">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 opacity-70">
+      <path d="M2.5 3A1.5 1.5 0 0 0 1 4.5v.793c.026.009.051.02.076.032L7.674 8.51c.206.1.446.1.652 0l6.598-3.185A.755.755 0 0 1 15 5.293V4.5A1.5 1.5 0 0 0 13.5 3h-11Z" />
+      <path d="M15 6.954 8.978 9.86a2.25 2.25 0 0 1-1.956 0L1 6.954V11.5A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5V6.954Z" />
+    </svg>
+    <%= form.email_field field_name,
+        id: "email",
+        required: is_required,
+        autofocus: is_autofocus,
+        autocomplete: autocomplete_attr,
+        placeholder: placeholder,
+        value: local_assigns[:value],
+        class: "grow" %>
+  </label>
+</fieldset>

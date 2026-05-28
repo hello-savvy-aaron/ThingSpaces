@@ -1,0 +1,25 @@
+{
+  "scripts": {
+    "watch": "BROWSERSLIST_IGNORE_OLD_DATA=1 tailwindcss -i ./app/assets/stylesheets/application.tailwind.css -o ./app/assets/builds/tailwind.css --watch",
+    "build": "BROWSERSLIST_IGNORE_OLD_DATA=1 tailwindcss -i ./app/assets/stylesheets/application.tailwind.css -o ./app/assets/builds/tailwind.css --minify",
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "packageManager": "yarn@4.10.3+sha256.cd71753d68307301d21034efaf20bd8eee81f9450af75f068477bf9011bb9ad4",
+  "engines": {
+    "node": "20.9.0",
+    "yarn": ">=4.0.0"
+  },
+  "devDependencies": {
+    "@hotwired/stimulus": "^3.2.2",
+    "@tailwindcss/forms": "^0.5.10",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.1.5",
+    "autoprefixer": "^10.4.17",
+    "daisyui": "^4.12.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1"
+  }
+}

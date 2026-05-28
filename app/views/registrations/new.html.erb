@@ -1,0 +1,76 @@
+<%= render layout: "shared/auth_layout" do %>
+  <div>
+    <div class="text-center">
+      <p class="text-xl font-semibold md:text-2xl">
+        Join ThingSpaces Today
+      </p>
+      <p class="text-base-content/80 text-sm">
+        Sign up to access powerful AI tools and features!
+      </p>
+    </div>
+
+    <div class="mt-8">
+      <%= form_with model: @user, url: registration_path, class: "fieldset mt-2" do |form| %>
+        <% if @user.errors.any? %>
+          <div class="alert alert-error mb-4">
+            <span class="iconify lucide--alert-circle size-5"></span>
+            <div>
+              <h3 class="font-bold"><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h3>
+              <ul class="mt-1 list-disc list-inside">
+                <% @user.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        <% end %>
+
+        <%= render 'shared/forms/email_field',
+          form: form,
+          show_label: false,
+          autofocus: true %>
+
+        <%= render 'shared/forms/password_field',
+          form: form,
+          show_label: false,
+          autocomplete: "new-password",
+          help_text: "Must be at least 8 characters" %>
+
+        <%= render 'shared/forms/password_field',
+          form: form,
+          field_name: :password_confirmation,
+          label: "Confirm Password",
+          show_label: false,
+          placeholder: "Confirm Password",
+          autocomplete: "new-password" %>
+
+        <!-- Terms and Conditions Checkbox -->
+        <div class="form-control mt-4">
+          <label class="cursor-pointer flex items-center gap-3">
+            <%= form.check_box :agree_to_terms, required: true, class: "checkbox checkbox-primary" %>
+            <span class="label-text">
+              I agree with <%= link_to "terms and conditions", terms_path, class: "link link-primary", target: "_blank" %>
+            </span>
+          </label>
+        </div>
+
+        <%= render 'shared/forms/submit_button', text: "Sign Up" %>
+      <% end %>
+
+      <div class="mt-5 flex items-center gap-3">
+        <hr class="border-base-300 grow border-dashed" />
+        <span class="text-base-content/80 text-sm">
+          Or sign up with
+        </span>
+        <hr class="border-base-300 grow border-dashed" />
+      </div>
+
+      <%= render 'shared/forms/oauth_buttons', action_type: "Sign up" %>
+
+      <p class="text-base-content/80 mt-5 text-center text-sm md:mt-6">
+        Already have an account?
+        <%= link_to "Sign in", new_session_path, class: "text-primary ms-1 hover:underline" %>
+      </p>
+    </div>
+  </div>
+<% end %>

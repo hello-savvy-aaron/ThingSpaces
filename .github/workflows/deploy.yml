@@ -1,0 +1,318 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: thing-spaces-production
+  APPRUNNER_SERVICE_ARN: arn:aws:apprunner:us-east-1:320214163020:service/thing-spaces-production/ecf73b1477884ff18b8d83d2bffc73fd
+
+jobs:
+  deploy:
+    name: Build and Deploy (Native AMD64)
+    runs-on: ubuntu-latest  # Native AMD64 runner - no cross-compilation needed!
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby 3.4.6
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4.6'
+          bundler-cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.9.0'
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Generate deployment timestamp
+        id: timestamp
+        run: echo "TIMESTAMP=$(date +%Y%m%d-%H%M%S)" >> $GITHUB_OUTPUT
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Pre-deployment validation
+        run: |
+          echo "🔍 Running pre-deployment validation..."
+
+          # Verify AWS credentials
+          echo "   Checking AWS credentials..."
+          if ! aws sts get-caller-identity &> /dev/null; then
+            echo "❌ ERROR: AWS credentials not valid"
+            exit 1
+          fi
+          echo "   ✅ AWS credentials valid"
+
+          # Verify ECR repository exists
+          echo "   Checking ECR repository..."
+          if ! aws ecr describe-repositories \
+              --repository-names ${{ env.ECR_REPOSITORY }} \
+              --region ${{ env.AWS_REGION }} &> /dev/null; then
+            echo "❌ ERROR: ECR repository does not exist"
+            exit 1
+          fi
+          echo "   ✅ ECR repository exists"
+
+          # Check for uncommitted changes (should be clean in CI)
+          if ! git diff-index --quiet HEAD; then
+            echo "   ⚠️  Warning: Uncommitted changes detected"
+          fi
+
+          echo "✅ Pre-deployment validation complete"
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Docker image (Native AMD64)
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ steps.timestamp.outputs.TIMESTAMP }}
+        run: |
+          echo "🏗️  Building Docker image for AMD64..."
+          echo "   Architecture: $(uname -m) (native AMD64 - no emulation!)"
+
+          # Build image natively for AMD64 (GitHub runners are AMD64)
+          docker build \
+            --platform linux/amd64 \
+            --no-cache \
+            -t thing-spaces:latest \
+            -t $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG \
+            -t $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:latest \
+            .
+
+          echo "✅ Build complete"
+
+      - name: Verify image architecture
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          echo "🔍 Verifying image architecture..."
+          IMAGE_ARCH=$(docker inspect thing-spaces:latest --format '{{.Architecture}}')
+
+          if [ "$IMAGE_ARCH" != "amd64" ]; then
+            echo "❌ ERROR: Image is $IMAGE_ARCH, expected amd64"
+            exit 1
+          fi
+
+          echo "✅ Verified: Single-architecture AMD64 image"
+
+      - name: Push image to ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ steps.timestamp.outputs.TIMESTAMP }}
+        run: |
+          echo "⬆️  Pushing to ECR..."
+
+          echo "   Pushing timestamped tag: $IMAGE_TAG"
+          docker push $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG
+
+          echo "   Pushing latest tag..."
+          docker push $ECR_REGISTRY/${{ env.ECR_REPOSITORY }}:latest
+
+          echo "✅ Push complete"
+
+      - name: Verify ECR manifest
+        env:
+          IMAGE_TAG: ${{ steps.timestamp.outputs.TIMESTAMP }}
+        run: |
+          echo "🔍 Verifying ECR manifest..."
+
+          MANIFEST_TYPE=$(aws ecr describe-images \
+            --repository-name ${{ env.ECR_REPOSITORY }} \
+            --region ${{ env.AWS_REGION }} \
+            --image-ids imageTag=latest \
+            --query 'imageDetails[0].imageManifestMediaType' \
+            --output text)
+
+          if [[ "$MANIFEST_TYPE" == *"index"* ]]; then
+            echo "❌ ERROR: Multi-arch manifest detected!"
+            echo "   Manifest type: $MANIFEST_TYPE"
+            exit 1
+          fi
+
+          echo "✅ Verified: Single-arch manifest"
+          echo "   Manifest type: $MANIFEST_TYPE"
+
+          # Get digest
+          DIGEST=$(aws ecr describe-images \
+            --repository-name ${{ env.ECR_REPOSITORY }} \
+            --region ${{ env.AWS_REGION }} \
+            --image-ids imageTag=latest \
+            --query 'imageDetails[0].imageDigest' \
+            --output text)
+
+          echo "   Digest: $DIGEST"
+
+      - name: Database safety checks
+        run: |
+          echo "🔍 Running database migration safety checks..."
+
+          # Check for latest automated backup
+          PENDING_MIGRATIONS=$(aws rds describe-db-snapshots \
+            --db-instance-identifier thing-spaces-production-db \
+            --snapshot-type automated \
+            --max-records 1 \
+            --query 'DBSnapshots[0].{Created:SnapshotCreateTime,ID:DBSnapshotIdentifier}' \
+            --output json 2>/dev/null || echo "{}")
+
+          if [ "$PENDING_MIGRATIONS" != "{}" ]; then
+            echo "   ✅ Automated backups are available"
+          else
+            echo "   ⚠️  Warning: No automated backups found"
+            echo "   RDS automated backups will protect against migration failures"
+          fi
+
+          echo "✅ Database safety checks complete"
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+
+      - name: Terraform Init
+        working-directory: ./terraform
+        run: |
+          echo "🔧 Initializing Terraform with S3 remote state..."
+          terraform init
+          echo "✅ Remote state backend configured (S3 + DynamoDB locking)"
+
+      - name: Terraform Validate
+        working-directory: ./terraform
+        run: terraform validate
+
+      - name: Terraform Apply
+        working-directory: ./terraform
+        env:
+          IMAGE_TAG: ${{ steps.timestamp.outputs.TIMESTAMP }}
+          DEPLOY_TIMESTAMP: ${{ steps.timestamp.outputs.TIMESTAMP }}
+          # Deployment variables
+          TF_VAR_deploy_timestamp: ${{ steps.timestamp.outputs.TIMESTAMP }}
+          TF_VAR_image_tag: ${{ steps.timestamp.outputs.TIMESTAMP }}
+          # Network variables
+          TF_VAR_vpc_id: ${{ secrets.TF_VAR_vpc_id }}
+          TF_VAR_database_subnet_ids: ${{ secrets.TF_VAR_database_subnet_ids }}
+          TF_VAR_apprunner_subnet_ids: ${{ secrets.TF_VAR_apprunner_subnet_ids }}
+          # Database credentials
+          TF_VAR_database_username: ${{ secrets.TF_VAR_database_username }}
+          TF_VAR_database_password: ${{ secrets.TF_VAR_database_password }}
+          # Rails secrets
+          TF_VAR_rails_master_key: ${{ secrets.TF_VAR_rails_master_key }}
+          # OAuth credentials
+          TF_VAR_google_oauth_client_id: ${{ secrets.TF_VAR_google_oauth_client_id }}
+          TF_VAR_google_oauth_client_secret: ${{ secrets.TF_VAR_google_oauth_client_secret }}
+          TF_VAR_github_oauth_client_id: ${{ secrets.TF_VAR_github_oauth_client_id }}
+          TF_VAR_github_oauth_client_secret: ${{ secrets.TF_VAR_github_oauth_client_secret }}
+          # Custom domain
+          TF_VAR_custom_domain: ${{ secrets.TF_VAR_custom_domain }}
+        run: |
+          echo "🚀 Deploying with Terraform..."
+
+          terraform apply -auto-approve -input=false \
+            -var="deploy_timestamp=$DEPLOY_TIMESTAMP" \
+            -var="image_tag=$IMAGE_TAG"
+
+          echo "✅ Terraform complete"
+
+      - name: Wait for App Runner deployment
+        run: |
+          echo "⏳ Waiting for App Runner deployment to complete..."
+
+          MAX_WAIT=600  # 10 minutes
+          ELAPSED=0
+          INTERVAL=10
+
+          while [ $ELAPSED -lt $MAX_WAIT ]; do
+            STATUS=$(aws apprunner describe-service \
+              --service-arn ${{ env.APPRUNNER_SERVICE_ARN }} \
+              --query 'Service.Status' \
+              --output text)
+
+            if [ "$STATUS" = "RUNNING" ]; then
+              echo "✅ App Runner deployment complete - Service is RUNNING (${ELAPSED}s)"
+              break
+            elif [ "$STATUS" = "OPERATION_IN_PROGRESS" ]; then
+              echo "   Status: $STATUS (checking again in ${INTERVAL}s...)"
+              sleep $INTERVAL
+              ELAPSED=$((ELAPSED + INTERVAL))
+            else
+              echo "❌ Unexpected status: $STATUS"
+              exit 1
+            fi
+          done
+
+          if [ $ELAPSED -ge $MAX_WAIT ]; then
+            echo "⚠️  Warning: Deployment took longer than expected"
+            exit 1
+          fi
+
+      - name: Run smoke tests
+        run: |
+          echo "🧪 Running post-deployment smoke tests..."
+
+          # Test 1: Health check endpoint
+          echo "   Testing /up endpoint..."
+          if curl -f -s -o /dev/null "https://thingspaces.com/up"; then
+            echo "   ✅ Health check passed"
+          else
+            echo "   ❌ Health check failed"
+            exit 1
+          fi
+
+          # Test 2: Home page loads
+          echo "   Testing home page..."
+          if curl -f -s -o /dev/null "https://thingspaces.com/"; then
+            echo "   ✅ Home page loads"
+          else
+            echo "   ❌ Home page failed"
+            exit 1
+          fi
+
+          echo "✅ All smoke tests passed"
+
+      - name: Deployment summary
+        if: success()
+        env:
+          IMAGE_TAG: ${{ steps.timestamp.outputs.TIMESTAMP }}
+        run: |
+          echo ""
+          echo "================================"
+          echo "✅ DEPLOYMENT COMPLETE"
+          echo "================================"
+          echo ""
+          echo "📊 Deployment Details:"
+          echo "   Commit: ${{ github.sha }}"
+          echo "   Image Tag: $IMAGE_TAG"
+          echo "   Architecture: AMD64 (native build, no emulation)"
+          echo "   Environment: Production"
+          echo "   URL: https://thingspaces.com"
+          echo ""
+          echo "✅ Native AMD64 build - 100% reliable!"
+
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          echo ""
+          echo "🔄 ROLLBACK: Deployment failed, manual intervention may be required"
+          echo ""
+          echo "To check deployment status:"
+          echo "   rails aws:status"
+          echo "   rails aws:operations"
+          echo ""
+          echo "To manually rollback, find the previous successful timestamp and run:"
+          echo "   cd terraform"
+          echo "   terraform apply -auto-approve -var='deploy_timestamp=PREVIOUS_TIMESTAMP'"

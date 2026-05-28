@@ -1,0 +1,196 @@
+<% content_for :structured_data do %>
+  <%= faq_schema({
+    "What is a QR code?" => "A QR code (Quick Response code) is a two-dimensional barcode that can be scanned by smartphones to quickly access information, websites, or apps.",
+    "How do I create a QR code?" => "Simply enter any URL in the input field above and click 'QR Me!'. Your QR code will be generated instantly and you'll receive a memorable short link.",
+    "Are QR codes free to create?" => "Yes! ThingSpaces QR code generator is 100% free with no sign-up required. Create unlimited QR codes for personal or commercial use.",
+    "What makes ThingSpaces QR codes different?" => "Unlike other QR code generators that create random codes, ThingSpaces generates memorable short links that are easy to share and remember.",
+    "Can I download my QR code?" => "Yes, you can download your QR code in SVG format for high-quality printing and use in any design software.",
+    "Do QR codes expire?" => "No, QR codes created with ThingSpaces never expire and will work indefinitely."
+  }) %>
+<% end %>
+
+<div class="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-base-200">
+  <!-- Background decorative elements -->
+  <img src="/images/pages/coming-soon-spiral.svg" alt="" class="pointer-events-none fixed bottom-0 start-0 opacity-20">
+  <img src="/images/pages/coming-soon-diamond.svg" alt="" class="pointer-events-none fixed end-0 top-0 opacity-20">
+
+  <!-- Main content -->
+  <div class="relative z-10 w-full max-w-6xl px-4 py-12">
+    <!-- Logo/Brand -->
+    <div class="mb-8 flex justify-center">
+      <%= link_to root_path do %>
+        <div class="h-12 mx-auto" style="aspect-ratio: 5 / 1; width: 15rem;">
+          <%= image_tag "logo/logo-light.svg", alt: "ThingSpaces", class: "w-full h-full object-contain block dark:hidden", loading: "eager" %>
+          <%= image_tag "logo/logo-dark.svg", alt: "ThingSpaces", class: "w-full h-full object-contain hidden dark:block", loading: "eager" %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="text-center mb-16">
+      <h1 class="mb-4 text-5xl font-bold md:text-7xl">
+        <span class="inline-block bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
+          Free QR Code Generator
+        </span>
+      </h1>
+      <p class="mb-8 text-xl text-base-content/70 md:text-2xl max-w-3xl mx-auto">
+        Create QR codes with <strong>memorable short links</strong>. No sign-up required, completely free forever.
+      </p>
+
+      <!-- CTA Button to Open Modal -->
+      <button type="button"
+              onclick="document.getElementById('qr-generator-modal').showModal()"
+              class="btn btn-primary btn-lg gap-2 text-xl px-8 py-4 h-auto min-h-16">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+        </svg>
+        Create QR Code
+      </button>
+    </div>
+
+    <!-- Features Section -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+      <div class="card bg-base-100 shadow-lg">
+        <div class="card-body items-center text-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-primary mb-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          <h3 class="card-title">Instant Generation</h3>
+          <p class="text-base-content/70">Create QR codes in seconds. No waiting, no hassle.</p>
+        </div>
+      </div>
+
+      <div class="card bg-base-100 shadow-lg">
+        <div class="card-body items-center text-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-secondary mb-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.390-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.390-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.390 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.390.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
+          </svg>
+          <h3 class="card-title">Memorable Links</h3>
+          <p class="text-base-content/70">Get easy-to-remember short URLs, not random gibberish.</p>
+        </div>
+      </div>
+
+      <div class="card bg-base-100 shadow-lg">
+        <div class="card-body items-center text-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-accent mb-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <h3 class="card-title">High-Quality SVG</h3>
+          <p class="text-base-content/70">Download in SVG format for perfect printing quality.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR Generator Modal -->
+<dialog id="qr-generator-modal" class="modal" data-controller="qr-modal">
+  <div class="modal-box max-w-2xl">
+    <form method="dialog">
+      <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+    </form>
+
+    <h3 class="font-bold text-2xl mb-6">Create Your QR Code</h3>
+
+    <%= form_with url: generate_user_link_path, method: :post,
+                  data: { turbo: true, turbo_stream: true, action: "turbo:submit-end->qr-modal#handleSubmit" },
+                  class: "space-y-6" do |form| %>
+
+      <!-- URL Input -->
+      <div class="form-control w-full">
+        <%= form.label :url, "Enter URL", class: "label" %>
+        <%= form.text_field :url,
+                           value: "https://",
+                           placeholder: "https://example.com",
+                           required: true,
+                           autofocus: true,
+                           data: { qr_modal_target: "urlInput", action: "focus->qr-modal#selectAfterProtocol" },
+                           class: "input input-bordered input-lg w-full" %>
+      </div>
+
+      <!-- Custom Short Code (Collapsible) -->
+      <div class="collapse collapse-arrow bg-base-200">
+        <input type="checkbox" />
+        <div class="collapse-title font-medium flex items-center gap-2">
+          <span class="text-sm">✨ Customize Short URL</span>
+          <span class="badge badge-ghost badge-sm">Optional</span>
+        </div>
+        <div class="collapse-content space-y-3">
+          <div class="form-control w-full">
+            <%= form.text_field :custom_short_code,
+                               placeholder: "my-custom-link",
+                               class: "input input-bordered w-full" %>
+            <div class="label">
+              <span class="label-text-alt text-base-content/60">Leave blank for auto-generated friendly code</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo Upload (Authenticated Users) -->
+      <% if authenticated? %>
+        <div class="collapse collapse-arrow bg-base-200" data-controller="image-preview">
+          <input type="checkbox" />
+          <div class="collapse-title font-medium flex items-center gap-2">
+            <span class="text-sm">📸 Add Photo</span>
+            <span class="badge badge-ghost badge-sm">Optional</span>
+          </div>
+          <div class="collapse-content">
+            <%= form.file_field :photo,
+                               accept: "image/png,image/jpeg,image/gif,image/webp",
+                               class: "file-input file-input-bordered w-full",
+                               data: {
+                                 image_preview_target: "input",
+                                 action: "change->image-preview#preview"
+                               } %>
+            <div class="label">
+              <span class="label-text-alt">PNG, JPG, GIF, WebP • Max 5MB</span>
+            </div>
+
+            <!-- Image Preview -->
+            <div data-image-preview-target="previewContainer" class="hidden mt-4">
+              <div class="card bg-base-300 shadow-sm">
+                <div class="card-body p-4">
+                  <div class="flex items-center gap-4">
+                    <img data-image-preview-target="preview"
+                         src=""
+                         alt="Preview"
+                         class="w-20 h-20 rounded-lg object-cover" />
+                    <div class="flex-1">
+                      <p class="font-medium text-sm" data-image-preview-target="fileName">Image</p>
+                      <p class="text-xs opacity-60" data-image-preview-target="fileSize">—</p>
+                    </div>
+                    <button type="button"
+                            data-action="click->image-preview#clear"
+                            class="btn btn-ghost btn-sm btn-circle">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Submit Button -->
+      <div class="flex justify-center">
+        <%= form.submit "QR Me!",
+                       class: "btn btn-primary btn-lg btn-wide gap-2 text-lg",
+                       data: { qr_modal_target: "submitButton" } %>
+      </div>
+    <% end %>
+
+    <!-- QR Code Result Area -->
+    <div id="qr-code-result" class="mt-6">
+      <!-- Result will be dynamically inserted here via Turbo Stream -->
+    </div>
+  </div>
+
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>

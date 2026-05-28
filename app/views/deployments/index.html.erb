@@ -1,0 +1,111 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-bold">Deployment History</h1>
+    <%= link_to "Health Dashboard", health_path, class: "btn btn-primary btn-sm" %>
+  </div>
+
+  <!-- Filters -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body p-4">
+      <%= form_with url: deployments_path, method: :get, class: "flex gap-4 items-end" do |f| %>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Environment</span>
+          </label>
+          <%= f.select :environment,
+                       options_for_select([['All', ''], ['Development', 'development'], ['Staging', 'staging'], ['Production', 'production']], params[:environment]),
+                       {},
+                       class: "select select-bordered select-sm" %>
+        </div>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Status</span>
+          </label>
+          <%= f.select :status,
+                       options_for_select([['All', ''], ['Success', 'success'], ['Failed', 'failed'], ['In Progress', 'in_progress'], ['Pending', 'pending']], params[:status]),
+                       {},
+                       class: "select select-bordered select-sm" %>
+        </div>
+        <%= f.submit "Filter", class: "btn btn-primary btn-sm" %>
+        <%= link_to "Clear", deployments_path, class: "btn btn-ghost btn-sm" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats stats-vertical lg:stats-horizontal shadow w-full">
+    <div class="stat">
+      <div class="stat-title">Total Deployments</div>
+      <div class="stat-value text-primary"><%= @deployments.count %></div>
+      <div class="stat-desc">All environments</div>
+    </div>
+    <div class="stat">
+      <div class="stat-title">Successful</div>
+      <div class="stat-value text-success"><%= @deployments.select(&:success?).count %></div>
+      <div class="stat-desc">Completed successfully</div>
+    </div>
+    <div class="stat">
+      <div class="stat-title">Failed</div>
+      <div class="stat-value text-error"><%= @deployments.select(&:failed?).count %></div>
+      <div class="stat-desc">Deployment failures</div>
+    </div>
+  </div>
+
+  <!-- Deployments Table -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <div class="overflow-x-auto">
+        <table class="table table-zebra">
+          <thead>
+            <tr>
+              <th>Git SHA</th>
+              <th>Branch</th>
+              <th>Environment</th>
+              <th>Status</th>
+              <th>Deployed At</th>
+              <th>Deployed By</th>
+              <th>Duration</th>
+              <th>Build ID</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if @deployments.any? %>
+              <% @deployments.each do |deployment| %>
+                <tr>
+                  <td>
+                    <code class="text-xs"><%= deployment.short_sha %></code>
+                  </td>
+                  <td class="text-sm"><%= deployment.git_branch %></td>
+                  <td>
+                    <span class="badge badge-sm <%= deployment.environment == 'production' ? 'badge-error' : (deployment.environment == 'staging' ? 'badge-warning' : 'badge-info') %>">
+                      <%= deployment.environment %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge badge-sm <%= deployment.success? ? 'badge-success' : (deployment.failed? ? 'badge-error' : 'badge-warning') %>">
+                      <%= deployment.status %>
+                    </span>
+                  </td>
+                  <td class="text-sm"><%= deployment.deployed_at.strftime('%Y-%m-%d %H:%M:%S') %></td>
+                  <td class="text-sm"><%= deployment.deployed_by %></td>
+                  <td class="text-sm"><%= deployment.duration_human %></td>
+                  <td class="text-xs font-mono"><%= deployment.build_id&.truncate(20) || 'N/A' %></td>
+                  <td>
+                    <%= link_to "Details", deployment_path(deployment), class: "btn btn-ghost btn-xs" %>
+                  </td>
+                </tr>
+              <% end %>
+            <% else %>
+              <tr>
+                <td colspan="9" class="text-center text-base-content/50 py-8">
+                  No deployments found. Deploy your first version to see it here!
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

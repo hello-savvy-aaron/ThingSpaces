@@ -1,0 +1,147 @@
+<% content_for :head do %>
+  <%= tag.title @meta_tags[:title] %>
+  <%= tag.meta name: "description", content: @meta_tags[:description] %>
+  <%= tag.meta property: "og:title", content: @meta_tags[:og][:title] %>
+  <%= tag.meta property: "og:description", content: @meta_tags[:og][:description] %>
+  <%= tag.meta property: "og:type", content: "website" %>
+  <%= tag.meta property: "og:url", content: blog_url %>
+  <%= tag.meta name: "twitter:card", content: "summary_large_image" %>
+  <%= tag.meta name: "twitter:title", content: @meta_tags[:twitter][:title] %>
+  <%= tag.meta name: "twitter:description", content: @meta_tags[:twitter][:description] %>
+<% end %>
+
+<div class="min-h-screen bg-base-100">
+  <div class="container mx-auto px-4 py-12 max-w-7xl">
+    <!-- Page Header -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">Blog</h1>
+      <p class="text-lg text-base-content/70 max-w-2xl mx-auto">
+        Discover expert tips on QR codes, URL shortening, digital marketing strategies, and technology insights.
+      </p>
+    </div>
+
+    <% if @featured_post %>
+      <!-- Featured Blog Post -->
+      <div class="mb-16">
+        <%= link_to blog_post_path(@featured_post), class: "block group" do %>
+          <div class="relative overflow-hidden rounded-2xl bg-base-200 transition-all duration-300 hover:shadow-2xl">
+            <div class="grid md:grid-cols-2 gap-0">
+              <!-- Featured Image -->
+              <div class="relative h-64 md:h-auto overflow-hidden">
+                <% if @featured_post.featured_image.attached? %>
+                  <%= image_tag @featured_post.featured_image,
+                                class: "w-full h-full object-cover transition-transform duration-300 group-hover:scale-105",
+                                alt: @featured_post.title %>
+                <% else %>
+                  <div class="w-full h-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-24 h-24 text-base-100/50">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z" />
+                    </svg>
+                  </div>
+                <% end %>
+              </div>
+
+              <!-- Featured Content -->
+              <div class="p-8 md:p-12 flex flex-col justify-center">
+                <div class="flex items-center gap-4 mb-4">
+                  <% if @featured_post.category.present? %>
+                    <span class="badge badge-primary badge-lg uppercase font-semibold"><%= @featured_post.category %></span>
+                  <% end %>
+                  <span class="text-sm text-base-content/60"><%= @featured_post.formatted_published_date %></span>
+                </div>
+
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 group-hover:text-primary transition-colors">
+                  <%= @featured_post.title %>
+                </h2>
+
+                <% if @featured_post.excerpt.present? %>
+                  <p class="text-base-content/70 text-lg mb-6 line-clamp-3">
+                    <%= @featured_post.excerpt %>
+                  </p>
+                <% end %>
+
+                <div class="flex items-center gap-4 text-base-content/60">
+                  <% if @featured_post.read_time %>
+                    <span class="flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <%= @featured_post.read_time %> min read
+                    </span>
+                  <% end %>
+
+                  <span class="flex items-center gap-2 group-hover:gap-3 transition-all">
+                    Read more
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Blog Posts Grid -->
+    <% if @posts.any? %>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <% @posts.each do |post| %>
+          <%= link_to blog_post_path(post), class: "block group" do %>
+            <div class="card bg-base-200 shadow-lg transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] overflow-hidden h-full">
+              <!-- Post Image -->
+              <figure class="relative h-48 overflow-hidden">
+                <% if post.featured_image.attached? %>
+                  <%= image_tag post.featured_image,
+                                class: "w-full h-full object-cover transition-transform duration-300 group-hover:scale-110",
+                                alt: post.title %>
+                <% else %>
+                  <div class="w-full h-full bg-gradient-to-br from-accent to-secondary flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 text-base-100/30">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z" />
+                    </svg>
+                  </div>
+                <% end %>
+              </figure>
+
+              <!-- Post Content -->
+              <div class="card-body">
+                <div class="flex items-center gap-3 mb-2">
+                  <% if post.category.present? %>
+                    <span class="badge badge-sm uppercase font-semibold"><%= post.category %></span>
+                  <% end %>
+                  <% if post.read_time %>
+                    <span class="text-xs text-base-content/60 flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <%= post.read_time %> min
+                    </span>
+                  <% end %>
+                </div>
+
+                <h3 class="card-title text-xl mb-2 group-hover:text-primary transition-colors">
+                  <%= post.title %>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </h3>
+
+                <% if post.excerpt.present? %>
+                  <p class="text-base-content/70 text-sm line-clamp-3">
+                    <%= post.excerpt %>
+                  </p>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-12">
+        <p class="text-base-content/60">No blog posts yet. Check back soon!</p>
+      </div>
+    <% end %>
+  </div>
+</div>

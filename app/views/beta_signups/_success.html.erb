@@ -1,0 +1,26 @@
+<dialog id="beta-modal"
+        data-controller="beta-modal"
+        data-beta-modal-target="modal"
+        class="modal modal-bottom sm:modal-middle"
+        data-action="click->beta-modal#closeOnBackdropClick keydown->beta-modal#closeOnEscape"
+        open>
+
+  <div class="modal-box text-center relative">
+    <div class="text-6xl mb-4">🎉</div>
+    <h3 class="font-bold text-xl mb-2">You're on the list!</h3>
+    <p class="text-base-content/70 mb-6">
+      Check your email for a confirmation message. We'll let you know as soon as we're ready for you!
+    </p>
+
+    <div class="modal-action justify-center">
+      <button type="button"
+              data-action="click->beta-modal#close"
+              class="btn btn-primary">
+        Got it!
+      </button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>

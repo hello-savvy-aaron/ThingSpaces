@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 90">
+  <defs>
+    <linearGradient id="gradA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e0e7ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#818cf8;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="gradB" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#c7d2fe;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6366f1;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="gradC" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a78bfa;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4f46e5;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Icon -->
+  <g transform="translate(5, 5)">
+    <rect x="0" y="0" width="80" height="80" fill="none" stroke="#6366f1" stroke-width="3" rx="6"/>
+    
+    <!-- 4x4 gradient grid -->
+    <rect x="10" y="10" width="13" height="13" fill="url(#gradA)" rx="1.5"/>
+    <rect x="26" y="10" width="13" height="13" fill="url(#gradB)" rx="1.5"/>
+    <rect x="42" y="10" width="13" height="13" fill="url(#gradC)" rx="1.5"/>
+    <rect x="58" y="10" width="13" height="13" fill="url(#gradA)" rx="1.5"/>
+    
+    <rect x="10" y="26" width="13" height="13" fill="url(#gradB)" rx="1.5"/>
+    <rect x="26" y="26" width="13" height="13" fill="url(#gradC)" rx="1.5"/>
+    <rect x="42" y="26" width="13" height="13" fill="url(#gradA)" rx="1.5"/>
+    <rect x="58" y="26" width="13" height="13" fill="url(#gradB)" rx="1.5"/>
+    
+    <rect x="10" y="42" width="13" height="13" fill="url(#gradC)" rx="1.5"/>
+    <rect x="26" y="42" width="13" height="13" fill="url(#gradA)" rx="1.5"/>
+    <rect x="42" y="42" width="13" height="13" fill="url(#gradB)" rx="1.5"/>
+    <rect x="58" y="42" width="13" height="13" fill="url(#gradC)" rx="1.5"/>
+    
+    <rect x="10" y="58" width="13" height="13" fill="url(#gradA)" rx="1.5"/>
+    <rect x="26" y="58" width="13" height="13" fill="url(#gradB)" rx="1.5"/>
+    <rect x="42" y="58" width="13" height="13" fill="url(#gradC)" rx="1.5"/>
+    <rect x="58" y="58" width="13" height="13" fill="url(#gradA)" rx="1.5"/>
+  </g>
+  
+  <!-- Text - font 48 (4px smaller), positioned 2px lower -->
+  <g transform="translate(105, 49)">
+    <text x="0" y="0" font-family="'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="700" fill="#1f2937">
+      thing<tspan fill="#6366f1">spaces</tspan>
+    </text>
+    <text x="2" y="24" font-family="'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500" fill="#6b7280" letter-spacing="5">
+      FREE LINKS &amp; QR CODES
+    </text>
+  </g>
+</svg>

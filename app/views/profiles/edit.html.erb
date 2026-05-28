@@ -1,0 +1,171 @@
+<div class="max-w-4xl mx-auto space-y-8">
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-bold">Profile Settings</h1>
+    <%= link_to dashboards_index_path, class: "btn btn-ghost btn-sm" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Back to Dashboard
+    <% end %>
+  </div>
+
+  <!-- Update Name -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+        </svg>
+        Display Name
+      </h2>
+      <p class="text-base-content/70 mb-4">This is how your name will be displayed across the site.</p>
+
+      <%= form_with model: @user, url: profile_path, method: :patch, class: "space-y-4" do |f| %>
+        <div class="form-control w-full">
+          <label class="label">
+            <span class="label-text">Name</span>
+          </label>
+          <%= f.text_field :name,
+                          value: @user.name,
+                          class: "input input-bordered w-full",
+                          placeholder: "Enter your name",
+                          maxlength: 100 %>
+          <% if @user.errors[:name].any? %>
+            <label class="label">
+              <span class="label-text-alt text-error"><%= @user.errors[:name].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <div class="card-actions justify-end">
+          <%= f.submit "Update Name", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Update Email Address -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+        </svg>
+        Email Address
+      </h2>
+      <p class="text-base-content/70 mb-4">Update your email address. You'll use this to sign in.</p>
+
+      <%= form_with model: @user, url: profile_path, method: :patch, class: "space-y-4" do |f| %>
+        <div class="form-control w-full">
+          <label class="label">
+            <span class="label-text">Email Address</span>
+          </label>
+          <%= f.email_field :email_address,
+                            value: @user.email_address,
+                            class: "input input-bordered w-full",
+                            placeholder: "your@email.com",
+                            required: true %>
+          <% if @user.errors[:email_address].any? %>
+            <label class="label">
+              <span class="label-text-alt text-error"><%= @user.errors[:email_address].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <div class="card-actions justify-end">
+          <%= f.submit "Update Email", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Change Password -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+        Change Password
+      </h2>
+      <p class="text-base-content/70 mb-4">Update your password. Minimum 8 characters required.</p>
+
+      <%= form_with model: @user, url: profile_path, method: :patch, class: "space-y-4" do |f| %>
+        <div class="form-control w-full">
+          <label class="label">
+            <span class="label-text">Current Password</span>
+          </label>
+          <%= password_field_tag 'user[current_password]', nil,
+                                class: "input input-bordered w-full",
+                                placeholder: "Enter current password",
+                                autocomplete: "current-password" %>
+          <% if @user.errors[:current_password].any? %>
+            <label class="label">
+              <span class="label-text-alt text-error"><%= @user.errors[:current_password].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label">
+            <span class="label-text">New Password</span>
+          </label>
+          <%= f.password_field :password,
+                              class: "input input-bordered w-full",
+                              placeholder: "Enter new password (min 8 characters)",
+                              autocomplete: "new-password" %>
+          <% if @user.errors[:password].any? %>
+            <label class="label">
+              <span class="label-text-alt text-error"><%= @user.errors[:password].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label">
+            <span class="label-text">Confirm New Password</span>
+          </label>
+          <%= f.password_field :password_confirmation,
+                              class: "input input-bordered w-full",
+                              placeholder: "Re-enter new password",
+                              autocomplete: "new-password" %>
+          <% if @user.errors[:password_confirmation].any? %>
+            <label class="label">
+              <span class="label-text-alt text-error"><%= @user.errors[:password_confirmation].first %></span>
+            </label>
+          <% end %>
+        </div>
+
+        <div class="card-actions justify-end">
+          <%= f.submit "Update Password", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Account Information -->
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+        </svg>
+        Account Information
+      </h2>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between py-2 border-b border-base-300">
+          <span class="text-base-content/70">Account Created</span>
+          <span class="font-medium"><%= @user.created_at.strftime("%B %d, %Y") %></span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-base-300">
+          <span class="text-base-content/70">Last Updated</span>
+          <span class="font-medium"><%= @user.updated_at.strftime("%B %d, %Y") %></span>
+        </div>
+        <div class="flex justify-between py-2">
+          <span class="text-base-content/70">Total QR Codes</span>
+          <span class="font-medium"><%= @user.user_links.count %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

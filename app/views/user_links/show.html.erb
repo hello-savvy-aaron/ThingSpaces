@@ -1,0 +1,161 @@
+<div class="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-base-200">
+  <!-- Theme Switcher - Fixed top-right -->
+  <div class="fixed right-4 top-4 z-50 md:right-8 md:top-8">
+    <%= render 'shared/theme_switcher' %>
+  </div>
+
+  <%= render 'shared/share_fab', share_url: @user_link.friendly_code.present? ? @user_link.friendly_url(host: request.host_with_port) : @user_link.short_url(host: request.host_with_port) %>
+
+
+  <!-- Background decorative elements -->
+  <img src="/images/pages/coming-soon-spiral.svg" alt="" class="pointer-events-none fixed bottom-0 start-0 opacity-20">
+  <img src="/images/pages/coming-soon-diamond.svg" alt="" class="pointer-events-none fixed end-0 top-0 opacity-20">
+
+  <!-- Main content -->
+  <div class="relative z-10 w-full max-w-4xl px-4 py-12">
+    <!-- Logo/Brand -->
+    <div class="mb-8 flex justify-center">
+      <%= link_to root_path do %>
+        <!-- h-12 = 3rem = 48px, width = 48 * 5 = 240px -->
+        <div class="h-12 mx-auto" style="aspect-ratio: 5 / 1; width: 15rem;">
+          <%= image_tag "logo/logo-light.svg", alt: "ThingSpaces", class: "w-full h-full object-contain block dark:hidden", loading: "eager" %>
+          <%= image_tag "logo/logo-dark.svg", alt: "ThingSpaces", class: "w-full h-full object-contain hidden dark:block", loading: "eager" %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- QR Code Display Card -->
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h1 class="card-title text-3xl justify-center mb-4">
+          Your QR Code
+        </h1>
+
+        <!-- QR Code Display -->
+        <div class="flex justify-center p-8 bg-white rounded-lg mb-6">
+          <div class="w-64 h-64 md:w-80 md:h-80">
+            <%= @svg.html_safe %>
+          </div>
+        </div>
+
+        <!-- QR Code Info -->
+        <div class="space-y-4">
+          <!-- Short Code -->
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-semibold">Short Code</span>
+            </label>
+            <div class="flex gap-2">
+              <input type="text"
+                     readonly
+                     value="<%= @user_link.short_code %>"
+                     class="input input-bordered w-full bg-base-200 font-mono cursor-pointer"
+                     onclick="this.select()" />
+              <button type="button"
+                      onclick="navigator.clipboard.writeText('<%= @user_link.short_code %>'); this.innerHTML = '<svg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke-width=\'2\' stroke=\'currentColor\' class=\'h-5 w-5\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'m4.5 12.75 6 6 9-13.5\' /></svg>'; setTimeout(() => this.innerHTML = '<svg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke-width=\'2\' stroke=\'currentColor\' class=\'h-5 w-5\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184\' /></svg>', 1000)"
+                      class="btn btn-outline btn-square">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Short URL -->
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-semibold">Short URL</span>
+            </label>
+            <div class="flex gap-2">
+              <input type="text"
+                     readonly
+                     value="<%= @user_link.short_url(host: request.host_with_port) %>"
+                     class="input input-bordered w-full bg-base-200 cursor-pointer"
+                     onclick="this.select()" />
+              <button type="button"
+                      onclick="navigator.clipboard.writeText('<%= @user_link.short_url(host: request.host_with_port) %>'); this.innerHTML = '<svg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke-width=\'2\' stroke=\'currentColor\' class=\'h-5 w-5\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'m4.5 12.75 6 6 9-13.5\' /></svg>'; setTimeout(() => this.innerHTML = '<svg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke-width=\'2\' stroke=\'currentColor\' class=\'h-5 w-5\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184\' /></svg>', 1000)"
+                      class="btn btn-outline btn-square">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <% if @user_link.friendly_code.present? %>
+            <!-- Friendly URL -->
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-semibold">✨ Friendly URL</span>
+              </label>
+              <div class="flex gap-2">
+                <input type="text"
+                       readonly
+                       value="<%= @user_link.friendly_url(host: request.host_with_port) %>"
+                       class="input input-bordered w-full bg-base-200 cursor-pointer font-medium"
+                       onclick="this.select()" />
+                <button type="button"
+                        onclick="navigator.clipboard.writeText('<%= @user_link.friendly_url(host: request.host_with_port) %>'); this.innerHTML = '<svg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke-width=\'2\' stroke=\'currentColor\' class=\'h-5 w-5\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'m4.5 12.75 6 6 9-13.5\' /></svg>'; setTimeout(() => this.innerHTML = '<svg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke-width=\'2\' stroke=\'currentColor\' class=\'h-5 w-5\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184\' /></svg>', 1000)"
+                        class="btn btn-outline btn-square">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
+                  </svg>
+                </button>
+              </div>
+              <label class="label">
+                <span class="label-text-alt text-base-content/60">Easy to remember and share!</span>
+              </label>
+            </div>
+          <% end %>
+
+          <% if @user_link.metadata['url'].present? %>
+            <!-- Destination URL -->
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-semibold">Destination URL</span>
+              </label>
+              <div class="break-all p-3 bg-base-200 rounded-lg text-sm">
+                <%= @user_link.metadata['url'] %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card-actions justify-center mt-6 gap-4">
+          <button type="button"
+                  onclick="downloadQRCode()"
+                  class="btn btn-primary gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Download SVG
+          </button>
+
+          <%= link_to user_link_generator_path, class: "btn btn-outline gap-2" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Create Another
+          <% end %>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function downloadQRCode() {
+  const svg = `<%= j @svg %>`;
+  const blob = new Blob([svg], { type: 'image/svg+xml' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'qrcode-<%= @user_link.short_code %>.svg';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+</script>

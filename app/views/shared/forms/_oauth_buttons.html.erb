@@ -1,0 +1,28 @@
+<%
+  # Parameters:
+  # - action_type: "Sign in", "Sign up", or "Login" (default: "Sign in")
+  # - style: "default" (circles) or "nexus" (full-width buttons) (default: "default")
+
+  action_type = local_assigns[:action_type] || "Sign in"
+  button_style = local_assigns[:style] || "default"
+%>
+
+<% if button_style == "nexus" %>
+  <%# Nexus Style: Full-width buttons %>
+  <div class="space-y-3">
+    <%= link_to "/auth/google_oauth2", method: :post, data: { turbo: false }, class: "btn btn-outline w-full gap-3 justify-start", "aria-label": "#{action_type} with Google" do %>
+      <%= image_tag "brand-logo/google.svg", class: "size-5", alt: "Google" %>
+      <span class="flex-1 text-center pr-5"><%= action_type %> with Google</span>
+    <% end %>
+  </div>
+<% else %>
+  <%# Default Style: Circle buttons %>
+  <div class="flex items-center justify-center gap-3">
+    <%= link_to "/auth/google_oauth2", method: :post, data: { turbo: false }, class: "btn btn-outline btn-circle hover:btn-primary", "aria-label": "#{action_type} with Google" do %>
+      <%= image_tag "brand-logo/google.svg", class: "size-6 dark:invert", alt: "Google" %>
+    <% end %>
+    <%= link_to new_phone_session_path, class: "btn btn-outline btn-circle hover:btn-primary", "aria-label": "#{action_type} with Text Message" do %>
+      <%= render 'shared/icons/sms', class: 'size-6' %>
+    <% end %>
+  </div>
+<% end %>

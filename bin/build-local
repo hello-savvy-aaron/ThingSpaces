@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+
+echo "🔨 Building ARM64 image for local development..."
+
+# Build ARM64-only image that can be loaded locally
+docker buildx build \
+  --platform linux/arm64 \
+  --load \
+  --no-cache \
+  -t thing-spaces:local \
+  -t thing-spaces:latest \
+  .
+
+echo "✅ Local ARM64 image built successfully"
+echo ""
+echo "To run locally:"
+echo "  docker run -p 3000:8080 -e RAILS_ENV=development thing-spaces:local"
+echo ""
+echo "Or use docker-compose if configured"
